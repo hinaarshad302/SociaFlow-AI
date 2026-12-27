@@ -43,3 +43,25 @@ create trigger workspace_records_touch_updated_at
 before update on public.workspace_records
 for each row execute procedure public.touch_workspace_record_updated_at();
 comment on table public.workspace_records is 'Workspace-scoped drafts, approvals, scheduled-post metadata, analytics imports and campaigns. Payloads are capped at 1 MiB and isolated by RLS.';
+
+
+-- Approval and execution-sensitive states require an owner/admin action.
+create or replace function public.guard_workspace_record_status()
+returns trigger
+language plpgsql
+security invoker
+set search_path = ''
+as $$
+begin
+  if new.status in ('approved', 'scheduled', 'completed')
+     and not public.has_workspace_role(new.workspace_id, array['owner', 'admin']) then
+    raise exception 'Only workspace owners or admins may set this record status';
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists workspace_records_guard_status on public.workspace_records;
+create trigger workspace_records_guard_status
+before insert or update of status on public.workspace_records
+for each row execute procedure public.guard_workspace_record_status();
