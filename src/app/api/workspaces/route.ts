@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
-import { getAuthenticatedUser, getWorkspaceRole, isSupabaseAuthConfigured } from "@/lib/supabase/auth";
+import { getAuthenticatedUser, isSupabaseAuthConfigured } from "@/lib/supabase/auth";
+import { requireWorkspaceAccess } from "@/lib/supabase/workspace-access";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -76,9 +77,9 @@ export async function PATCH(request: Request) {
   const parsed = updateWorkspaceSchema.safeParse(body);
   if (!parsed.success) return denied("Provide a valid workspace ID and a name between 1 and 100 characters.", 400);
 
-  const role = await getWorkspaceRole(parsed.data.workspaceId);
-  if (!role) return denied("Workspace not found or you are not a member.", 404);
-  if (role !== "owner" && role !== "admin") return denied("Only workspace owners and admins can rename this workspace.", 403);
+  const access = await requireWorkspaceAccess(parsed.data.workspaceId, ["owner", "admin"]);
+  if (!access.ok) return denied(access.error, access.status);
+  const role = access.role;
 
   try {
     const supabase = await createClient();
