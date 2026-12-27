@@ -47,7 +47,7 @@ export const POLICY_REFERENCES: Record<SupportedPlatform, PolicyReference> = {
     platform: "YouTube",
     publisher: "Google / YouTube",
     title: "YouTube Community Guidelines",
-    url: "https://www.youtube.com/howyout works/policies/community-guidelines/".replace("howyout works", "howyoutubeworks"),
+    url: "https://www.youtube.com/howyoutubeworks/policies/community-guidelines/",
     topics: ["harmful or dangerous content", "spam and deceptive practices", "regulated goods", "misinformation", "copyright"],
     scopeNote: "Community Guidelines are only one part of YouTube's rules; monetization, advertiser-friendly and copyright policies may also apply.",
   },
