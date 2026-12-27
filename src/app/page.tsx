@@ -76,7 +76,7 @@ export default function HomePage() {
           <span className="brand-mark">S</span>
           <span>SociaFlow <b>AI</b></span>
         </a>
-        <nav className="studio-nav"><Link href="/content">Content Studio</Link><span className="topbar-status"><i /> AI workspace</span></nav>
+        <nav className="studio-nav"><Link href="/content">Content Studio</Link><Link href="/compliance">Compliance</Link><span className="topbar-status"><i /> AI workspace</span></nav>
       </header>
 
       <section className="hero">
