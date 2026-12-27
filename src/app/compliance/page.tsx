@@ -33,7 +33,30 @@ export default function CompliancePage() {
   const [contentType, setContentType] = useState("Social post");
   const [result, setResult] = useState<ScanResult | null>(null);
   const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);\n  const [transferred, setTransferred] = useState(false);\n\n  useEffect(() => {\n    const savedDraft = sessionStorage.getItem("sociaflow:compliance-draft");\n    const savedPlatforms = sessionStorage.getItem("sociaflow:compliance-platforms");\n    if (savedDraft) {\n      setContent(savedDraft);\n      setTransferred(true);\n      sessionStorage.removeItem("sociaflow:compliance-draft");\n    }\n    if (savedPlatforms) {\n      try {\n        const parsed: unknown = JSON.parse(savedPlatforms);\n        if (Array.isArray(parsed)) {\n          const allowed = parsed.filter((item): item is string => typeof item === "string" && platforms.includes(item as (typeof platforms)[number]));\n          if (allowed.length) setSelected(allowed);\n        }\n      } catch {\n        // Ignore invalid temporary platform data and keep the safe defaults.\n      }\n      sessionStorage.removeItem("sociaflow:compliance-platforms");\n    }\n  }, []);
+  const [loading, setLoading] = useState(false);
+  const [transferred, setTransferred] = useState(false);
+
+  useEffect(() => {
+    const savedDraft = sessionStorage.getItem("sociaflow:compliance-draft");
+    const savedPlatforms = sessionStorage.getItem("sociaflow:compliance-platforms");
+    if (savedDraft) {
+      setContent(savedDraft);
+      setTransferred(true);
+      sessionStorage.removeItem("sociaflow:compliance-draft");
+    }
+    if (savedPlatforms) {
+      try {
+        const parsed: unknown = JSON.parse(savedPlatforms);
+        if (Array.isArray(parsed)) {
+          const allowed = parsed.filter((item): item is string => typeof item === "string" && platforms.includes(item as (typeof platforms)[number]));
+          if (allowed.length) setSelected(allowed);
+        }
+      } catch {
+        // Ignore invalid temporary platform data and keep the safe defaults.
+      }
+      sessionStorage.removeItem("sociaflow:compliance-platforms");
+    }
+  }, []);
 
   function toggle(platform: string) {
     setSelected((current) => current.includes(platform) ? current.filter((item) => item !== platform) : [...current, platform]);
@@ -76,7 +99,8 @@ export default function CompliancePage() {
       <section className="compliance-layout">
         <form className="request-panel" onSubmit={runScan}>
           <div className="panel-heading"><div><span className="step-label">01 / REVIEW INPUT</span><h2>Check your draft</h2></div><span className="gemini-pill">Rule-based scan</span></div>
-          {transferred && <div className="result-notice"><strong>Draft received from Content Studio.</strong> Review the text and selected platforms, then run the scan when ready.</div>}\n          <label htmlFor="compliance-content">Paste the content you want to review</label>
+          {transferred && <div className="result-notice"><strong>Draft received from Content Studio.</strong> Review the text and selected platforms, then run the scan when ready.</div>}
+          <label htmlFor="compliance-content">Paste the content you want to review</label>
           <textarea id="compliance-content" value={content} onChange={(event) => setContent(event.target.value)} rows={12} maxLength={10000} required placeholder="Paste your caption, post, video script or ad copy here..." />
           <div className="field-grid">
             <div className="field"><label htmlFor="compliance-type">Content type</label><select id="compliance-type" value={contentType} onChange={(event) => setContentType(event.target.value)}><option>Social post</option><option>Advertisement</option><option>Video script</option><option>Product description</option><option>Community reply</option></select></div>
