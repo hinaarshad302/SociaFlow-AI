@@ -173,3 +173,9 @@ footer { display: flex; justify-content: space-between; gap: 12px; color: #69758
 .audio-result-card audio { width: 100%; margin-top: 14px; }
 .voice-output .download-image-button { margin-right: 8px; }
 @media (max-width: 900px) { .voice-studio-layout { grid-template-columns: 1fr; } }
+
+/* Global active workspace switcher */
+.active-workspace-bar{display:flex;align-items:center;justify-content:center;gap:10px;padding:8px 16px;background:#101522;border-bottom:1px solid #293248;color:#9aa6bb;font:700 9px/1.3 Manrope,sans-serif;letter-spacing:1px}
+.active-workspace-bar select{max-width:min(420px,60vw);border:1px solid #39445c;border-radius:8px;background:#171e2d;color:#e5e9f4;padding:7px 10px;font-size:11px;letter-spacing:0}
+.active-workspace-bar a{color:#9edfeb;text-decoration:none;font-size:10px;letter-spacing:0}
+@media(max-width:480px){.active-workspace-bar{flex-wrap:wrap}.active-workspace-bar select{max-width:72vw}}
