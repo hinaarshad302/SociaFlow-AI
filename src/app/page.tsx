@@ -181,11 +181,13 @@ export default function HomePage() {
             <br />
             <strong>Selected agents ({result.selectedAgents.length}):</strong> {result.selectedAgents.map((agent) => agent.agentId.replaceAll("-", " ")).join(", ")}
           </div>
+          <div className="result-notice"><strong>Task dependency plan:</strong> {result.taskGraph.map((task) => `${task.agentId.replaceAll("-", " ")} [${task.phase}]${task.dependsOn.length ? ` depends on ${task.dependsOn.map((id) => id.replace("task-", "").replaceAll("-", " ")).join(", ")}` : " starts independently"}`).join(" · ")}</div>
           <div className="result-grid">
             {result.stages.map((stage) => (
               <article className="result-card" key={stage.agentId}>
                 <div className="result-card-top"><strong>{stage.agentId.replaceAll("-", " ")}</strong><span className={stage.status === "completed" ? "stage-success" : "stage-failed"}>{stage.status === "completed" ? "✓ Completed" : "✕ Failed"}</span></div>
-                <p className="task-meta">Phase: {stage.phase} · Wave: {stage.executionWave} · Dependencies: {stage.dependsOn.length}</p>\n                {stage.status === "completed" ? <pre>{stage.output}</pre> : <p className="stage-error">{stage.error || "This agent did not return a result."}</p>}
+                <p className="task-meta">Phase: {stage.phase} · Wave: {stage.executionWave} · Dependencies: {stage.dependsOn.length}</p>
+                {stage.status === "completed" ? <pre>{stage.output}</pre> : <p className="stage-error">{stage.error || "This agent did not return a result."}</p>}
               </article>
             ))}
           </div>
