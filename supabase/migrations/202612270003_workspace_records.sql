@@ -21,6 +21,25 @@ drop policy if exists "Workspace contributors can update records" on public.work
 create policy "Workspace contributors can update records" on public.workspace_records for update to authenticated using (public.has_workspace_role(workspace_id,array['owner','admin','editor'])) with check (created_by=(select auth.uid()) or public.has_workspace_role(workspace_id,array['owner','admin']));
 drop policy if exists "Workspace admins can delete records" on public.workspace_records;
 create policy "Workspace admins can delete records" on public.workspace_records for delete to authenticated using (public.has_workspace_role(workspace_id,array['owner','admin']));
-grant select,insert,update,delete on public.workspace_records to authenticated;
+-- Keep tenant identity, record type and creator immutable after insertion.
+revoke all on public.workspace_records from authenticated;
+grant select, insert, delete on public.workspace_records to authenticated;
+grant update (title, status, payload) on public.workspace_records to authenticated;
 grant all on public.workspace_records to service_role;
+
+create or replace function public.touch_workspace_record_updated_at()
+returns trigger
+language plpgsql
+set search_path = ''
+as $
+begin
+  new.updated_at = now();
+  return new;
+end;
+$;
+
+drop trigger if exists workspace_records_touch_updated_at on public.workspace_records;
+create trigger workspace_records_touch_updated_at
+before update on public.workspace_records
+for each row execute procedure public.touch_workspace_record_updated_at();
 comment on table public.workspace_records is 'Workspace-scoped drafts, approvals, scheduled-post metadata, analytics imports and campaigns. Payloads are capped at 1 MiB and isolated by RLS.';
