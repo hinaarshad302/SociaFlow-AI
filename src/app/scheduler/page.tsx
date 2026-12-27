@@ -200,7 +200,7 @@ export default function SchedulerPage() {
     <main className="studio-shell">
       <header className="topbar">
         <Link className="brand" href="/"><span className="brand-mark">S</span><span>SociaFlow <b>AI</b></span></Link>
-        <nav className="studio-nav"><Link href="/">Command Center</Link><Link href="/content">Content</Link><Link href="/approval-center">Approval Center</Link><span className="studio-nav-active">Publishing Scheduler</span><Link href="/connections">Connections</Link></nav>
+        <nav className="studio-nav"><Link href="/">Command Center</Link><Link href="/content">Content</Link><Link href="/approval-center">Approval Center</Link><span className="studio-nav-active">Publishing Scheduler</span><Link href="/publishing-monitor">Publishing Monitor</Link><Link href="/connections">Connections</Link></nav>
       </header>
       <section className="studio-hero">
         <span className="eyebrow">PUBLISHING OPERATIONS / STAGE 25</span>
