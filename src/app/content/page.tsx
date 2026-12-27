@@ -99,7 +99,7 @@ export default function ContentStudioPage() {
     <main className="studio-shell">
       <header className="topbar">
         <Link className="brand" href="/"><span className="brand-mark">S</span><span>SociaFlow <b>AI</b></span></Link>
-        <nav className="studio-nav"><Link href="/">Command Center</Link><span className="studio-nav-active">Content Studio</span><Link href="/research">Research</Link><Link href="/compliance">Compliance</Link></nav>
+        <nav className="studio-nav"><Link href="/">Command Center</Link><span className="studio-nav-active">Content Studio</span><Link href="/research">Research</Link><Link href="/image-studio">Image Studio</Link><Link href="/compliance">Compliance</Link></nav>
       </header>
 
       <section className="studio-hero">
