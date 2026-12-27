@@ -44,3 +44,17 @@ This document tracks official provider requirements for Instagram, Facebook, You
 3. Implement OAuth infrastructure and one provider at a time, beginning with YouTube/Google OAuth or another provider for which app approval and credentials are available.
 4. Add provider-specific account discovery, scope display, refresh, disconnect and revocation.
 5. Add publishing only after each provider's official API and review requirements are satisfied.
+
+
+## Stage 28 — YouTube OAuth first-provider implementation
+- Implemented `GET /api/connections/youtube/start?workspaceId=...` for workspace owners/admins only.
+- Uses Google Authorization Code OAuth with a random, one-time state value, a 10-minute transaction expiry, PKCE S256 and a server-side encrypted verifier.
+- Requests only `youtube.readonly` to identify the authorized channel. This does not grant video upload/publishing permission.
+- Callback consumes the state transaction once, verifies the signed-in SociaFlow user matches the initiating user, exchanges the code server-side, and fetches the user's channel through YouTube Data API v3.
+- Access and refresh tokens are encrypted with AES-256-GCM before being stored via service-role-only vault RPCs. Safe account metadata is stored separately in `public.social_connections`.
+- Existing encrypted refresh token is preserved if Google omits a refresh token on a subsequent authorization.
+- Added workspace-scoped `GET /api/connections` for safe metadata only; no token or secret fields are returned.
+- Connections UI now enables YouTube only. Other providers remain disabled.
+- The current scope is read-only channel access. Do not claim YouTube publishing is enabled; a separate upload scope and Google verification/review may be required.
+- Requires Supabase migrations `202612270001_initial_workspace_and_social_connections.sql` and `202612270004_social_connection_audit_rpc.sql`, server environment variables `APP_URL`, `YOUTUBE_CLIENT_ID`, `YOUTUBE_CLIENT_SECRET`, `SOCIAL_TOKEN_ENCRYPTION_KEY`, and Supabase settings/secrets.
+- No live OAuth test is possible until a Supabase project is configured and a Google OAuth Web client is registered with the exact callback URI.
