@@ -258,3 +258,13 @@ No license has been added yet. All rights and reuse permissions remain reserved 
 - Added a workspace isolation test plan in `docs/WORKSPACE_SECURITY_CHECKLIST.md`.
 - No invitation email/acceptance flow is claimed as implemented. Existing draft, approval, scheduler and analytics data are not yet partitioned by workspace.
 - Database-backed isolation tests remain pending because no Supabase project is currently configured and the migration has not been applied.
+
+
+### Stage 22 — Team member management and invitation security foundation
+- Added owner/admin-only `GET /api/workspace-members` to list existing members and resolve account emails using the server-only Supabase admin client.
+- Added role updates and member removal with server-verified caller identity, workspace membership, and role hierarchy. Owners cannot be changed or removed through these endpoints; users cannot change or remove themselves. Admins can manage editors/analysts only.
+- Added team management controls to the Workspaces dashboard.
+- Added private invitation storage migration `202612270002_workspace_team_management.sql`, storing only unique token hashes with expiry/accept/revoke fields.
+- Invitation sending and acceptance are intentionally not enabled until a verified email provider, atomic one-time token consumption, rate limits and audit logging are implemented.
+- Member management requires server-only `SUPABASE_SECRET_KEY`. Never expose this secret to the browser.
+- Supabase database migration and live account/role tests remain pending because no project is currently configured. Existing content, approvals, scheduler and analytics are not yet workspace-partitioned.
