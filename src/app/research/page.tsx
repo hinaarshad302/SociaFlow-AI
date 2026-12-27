@@ -66,6 +66,7 @@ export default function ResearchPage() {
         <nav className="studio-nav">
           <Link href="/">Command Center</Link>
           <Link href="/content">Content Studio</Link>
+          <Link href="/image-studio">Image Studio</Link>
           <Link href="/compliance">Compliance</Link>
           <span className="studio-nav-active">Research</span>
         </nav>
