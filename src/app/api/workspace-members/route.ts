@@ -67,6 +67,7 @@ export async function PATCH(request: Request) {
   const access = await authorize(parsed.data.workspaceId);
   if ("error" in access) return reply(access.error, access.status);
   if (parsed.data.memberUserId === access.user.id) return reply("You cannot change your own workspace role.", 403);
+  if (access.role === "admin" && parsed.data.role === "admin") return reply("Admins cannot promote members to admin.", 403);
 
   try {
     const admin = createAdminClient();
