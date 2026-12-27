@@ -3,7 +3,7 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { requireWorkspaceAccess } from "@/lib/supabase/workspace-access";
 import { cancelScheduledJob, isDurableQueueConfigured, listScheduledJobs, saveScheduledJob } from "@/lib/persistence/upstash-queue";
-import { publishingPlatforms, scheduleRequestSchema } from "@/lib/publishing/schedule-schema";
+import { scheduleRequestSchema } from "@/lib/publishing/schedule-schema";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
