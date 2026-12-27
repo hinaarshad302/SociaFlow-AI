@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import "./seo-optimizer.css";
 import { useEffect, useState } from "react";
 
 const platforms = ["Instagram", "Facebook", "YouTube", "TikTok", "LinkedIn", "X", "Pinterest", "Threads", "Snapchat"];
