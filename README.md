@@ -34,6 +34,24 @@ Not yet implemented or verified:
 - Content Studio reuses the existing multi-agent manager API; a dedicated structured content-generation API and persistent draft/version storage are future work.
 - The current workflow cannot publish or message users.
 
+
+## Stage 8 — Platform policy and compliance intelligence
+
+Implemented:
+- Preliminary text-only compliance screening API at POST /api/compliance.
+- Compliance workspace at /compliance, linked from the Command Center and Content Studio.
+- Deterministic checks for possible personal contact details, absolute medical claims, guaranteed financial outcomes, artificial engagement, unverified scarcity claims, third-party media rights and sponsorship disclosures.
+- Findings include severity, explanation and recommended remediation.
+- Curated official policy-reference links for Instagram, Facebook, Threads, YouTube, LinkedIn, TikTok, X, Pinterest and Snapchat.
+- Scan results include timestamp, platform selection and risk counts. The API explicitly reports that draft content is not stored by the application endpoint.
+
+Limitations:
+- This is a preliminary keyword/pattern screen, not legal advice, a platform moderation decision or a guarantee of compliance. A flagged phrase is not proof of a violation; no flags is not approval.
+- The policy catalog is a curated list of official starting-point links, not live policy retrieval or continuous monitoring. Open the current official source before relying on it.
+- The scanner reviews text only. It does not inspect images, video, audio, landing pages or linked destinations.
+- Region is captured for context, but jurisdiction-specific legal rules are not yet applied.
+- Application code does not persist the submitted draft; standard hosting/network logs are outside this application's storage behavior.
+
 ## Tech stack
 
 - Next.js 16
