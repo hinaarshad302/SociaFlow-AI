@@ -48,12 +48,12 @@ textarea:focus, input:focus { border-color: #9b8cff99; box-shadow: 0 0 0 3px #9b
 .run-button:disabled { opacity: .55; cursor: not-allowed; }
 .form-footnote { color: #748097; text-align: center; font-size: 10px; margin: 12px 0 0; }
 .muted { color: var(--muted); font-size: 12px; line-height: 1.6; margin: 10px 0 22px; }
-.agent-list { display: grid; gap: 0; }
+.agent-list { display: grid; gap: 0; max-height: 720px; overflow-y: auto; padding-right: 5px; }
 .agent-row { display: flex; gap: 12px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--border); }
 .agent-number { color: #8e83c9; font: 600 11px Manrope; }
 .agent-row div { flex: 1; min-width: 0; }
 .agent-row strong, .approval-note strong { display: block; font-size: 11px; font-weight: 600; }
-.agent-row small, .approval-note small { display: block; color: #8390a7; font-size: 10px; line-height: 1.5; margin-top: 4px; }
+.agent-row small, .approval-note small { display: block; color: #8390a7; font-size: 10px; line-height: 1.5; margin-top: 4px; }\n.agent-category { display: inline-block; margin-top: 6px; color: #9e91ff; font-size: 9px; font-style: normal; text-transform: uppercase; letter-spacing: .8px; }
 .agent-dot { width: 6px; height: 6px; background: #7e8aa1; box-shadow: none; }
 .approval-note { display: flex; gap: 12px; background: #0b111e; border: 1px solid var(--border); border-radius: 11px; padding: 14px; margin-top: 20px; }
 .approval-note > span { color: #9e91ff; font-size: 19px; }
