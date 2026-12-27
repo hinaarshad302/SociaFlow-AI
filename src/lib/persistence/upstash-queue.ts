@@ -19,6 +19,7 @@ export type DurableScheduledJob = {
 
 const JOB_PREFIX = "sociaflow:publishing:job:";
 const QUEUE_KEY = "sociaflow:publishing:scheduled";
+const PROCESSING_KEY = "sociaflow:publishing:processing";
 const IDEMPOTENCY_PREFIX = "sociaflow:publishing:idempotency:";
 
 let client: Redis | null = null;
@@ -80,7 +81,23 @@ export async function listScheduledJobs(workspaceId: string, limit = 100): Promi
 
 
 const CLAIM_DUE_SCRIPT = `
-local ids = redis.call("ZRANGEBYSCORE", KEYS[1], "-inf", ARGV[1], "LIMIT", 0, ARGV[2])
+local now = tonumber(ARGV[1])
+local expired = redis.call("ZRANGEBYSCORE", KEYS[2], "-inf", now, "LIMIT", 0, 100)
+for _, expiredId in ipairs(expired) do
+  local expiredKey = ARGV[3] .. expiredId
+  local expiredRaw = redis.call("GET", expiredKey)
+  if expiredRaw then
+    local expiredJob = cjson.decode(expiredRaw)
+    if expiredJob.status == "processing" then
+      expiredJob.status = "scheduled"
+      expiredJob.claimedAt = nil
+      redis.call("SET", expiredKey, cjson.encode(expiredJob))
+      redis.call("ZADD", KEYS[1], now, expiredId)
+    end
+  end
+  redis.call("ZREM", KEYS[2], expiredId)
+end
+local ids = redis.call("ZRANGEBYSCORE", KEYS[1], "-inf", now, "LIMIT", 0, ARGV[2])
 local claimed = {}
 for _, id in ipairs(ids) do
   local key = ARGV[3] .. id
@@ -92,6 +109,7 @@ for _, id in ipairs(ids) do
       job.claimedAt = ARGV[4]
       redis.call("SET", key, cjson.encode(job))
       redis.call("ZREM", KEYS[1], id)
+      redis.call("ZADD", KEYS[2], now + tonumber(ARGV[5]), id)
       table.insert(claimed, id)
     else
       redis.call("ZREM", KEYS[1], id)
@@ -108,8 +126,8 @@ export async function claimDueScheduledJobs(limit = 10): Promise<DurableSchedule
   const redis = getRedis();
   const ids = await redis.eval<string[]>(
     CLAIM_DUE_SCRIPT,
-    [QUEUE_KEY],
-    [String(Date.now()), String(safeLimit), JOB_PREFIX, new Date().toISOString()],
+    [QUEUE_KEY, PROCESSING_KEY],
+    [String(Date.now()), String(safeLimit), JOB_PREFIX, new Date().toISOString(), String(5 * 60 * 1000)],
   );
   const jobs = await Promise.all((ids || []).map((id) => redis.get<DurableScheduledJob>(JOB_PREFIX + id)));
   return jobs.filter((job): job is DurableScheduledJob => Boolean(job && job.status === "processing"));
@@ -129,6 +147,9 @@ export async function finishScheduledJob(
     status,
     ...(lastError ? { lastError: lastError.slice(0, 500) } : {}),
   };
-  await redis.set(key, updated);
+  const transaction = redis.multi();
+  transaction.set(key, updated);
+  transaction.zrem(PROCESSING_KEY, jobId);
+  await transaction.exec();
   return true;
 }
