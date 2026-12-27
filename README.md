@@ -306,3 +306,13 @@ No license has been added yet. All rights and reuse permissions remain reserved 
 - Worker re-checks the workspace approval record and exact approved draft/platform list before progressing a job.
 - Because no official social publishing provider is connected, verified jobs stop in `awaiting_publisher`; jobs with revoked/missing/mismatched approval become `failed`. The worker explicitly reports `published: 0` and never pretends a post was sent.
 - Production publishing, provider-specific retries, dead-letter operations, OAuth token retrieval, platform rate-limit handling and live runtime tests remain pending. Configure `CRON_SECRET`, Supabase and Upstash in the deployment environment before enabling the cron.
+
+
+### Stage 27 — Workspace Publishing Monitor
+- Added `/publishing-monitor` with workspace-scoped job history, status filters, summary counts, timestamps, target platforms and failure details.
+- Extended the Redis queue with a history sorted set so completed, cancelled, failed and awaiting-publisher jobs remain visible after leaving the active scheduled queue.
+- Added a Redis Lua retry operation that atomically changes only a failed job back to scheduled state.
+- Added authenticated `PATCH /api/publishing/jobs` retry handling. It checks workspace membership and re-verifies the persisted approval record and exact draft/platform match before retrying.
+- Retry is intentionally limited to failed jobs. Jobs in `awaiting_publisher` cannot be retried until official platform publishing integration is available.
+- Scheduler now filters the durable list to active scheduled jobs; the Monitor displays full history.
+- Live tests still require Supabase and Upstash configuration. No publishing is performed by the monitor or retry action.
