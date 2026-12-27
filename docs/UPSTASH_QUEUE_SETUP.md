@@ -1,6 +1,6 @@
 # Upstash durable queue setup
 
-SociaFlow includes an optional server-only Redis persistence adapter for publishing jobs. It is intentionally not connected to the public Scheduler UI yet: a durable queue must not accept jobs until authenticated workspace ownership and a server-verified approval record are enforced by the API route.
+SociaFlow includes an optional server-only Redis persistence adapter for publishing jobs. The Scheduler can use it through authenticated API routes when Supabase and Upstash are configured. The API requires verified workspace membership and a persisted approved record whose draft and platforms exactly match the scheduled request.
 
 ## Free-tier option
 
@@ -30,14 +30,13 @@ File: `src/lib/persistence/upstash-queue.ts`
 - Workspace-scoped reads and cancellation checks.
 - Bounded list reads (maximum 500 jobs per request).
 
-## Not enabled yet — required security work
+## Implemented API boundary and remaining production work
 
-The adapter is infrastructure only. The current browser Scheduler still uses localStorage. Do not expose these functions through an API until all of the following exist:
+The API boundary now implements verified session/membership, a server-side approved workspace record with exact draft/platform matching, and workspace-scoped job listing/cancellation. Remaining before production publishing:
 
-1. Verified server-side user identity and workspace membership for every request.
-2. Server-side approval records; never trust a client-supplied `approvalStatus` boolean.
-3. Ownership checks for job reads, edits and cancellations.
-4. A signed, authenticated worker/cron endpoint with atomic job claiming, retries, dead-letter handling and duplicate-publish protection.
-5. Official platform OAuth tokens stored encrypted and platform-specific publishing permissions verified.
+1. A signed, authenticated worker/cron endpoint with atomic job claiming, retries, dead-letter handling and duplicate-publish protection.
+2. Official platform OAuth tokens stored encrypted and platform-specific publishing permissions verified.
+3. Runtime tests with a configured Supabase project and Upstash credentials, including cross-workspace isolation and duplicate scheduling.
+4. Operational monitoring, rate limits and recovery procedures.
 
 No post is published by this adapter. A queue record is not proof that a platform API will accept the post.
