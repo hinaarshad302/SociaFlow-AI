@@ -2,61 +2,109 @@
 
 **One Platform. Every Social. Powered by AI.**
 
-SociaFlow AI is an AI-powered social media management platform with a central manager, specialist agent roles, coordinated workflows, quality checks, and human approval gates.
+SociaFlow AI is an AI-powered social media management workspace. Its AI Manager coordinates specialist agents for strategy, research planning, content creation, captions, and quality review. Human approval remains required before any external action.
 
-## Project status
+## Current implementation status
 
-**Phase 0 — Foundation planning**
+**Phase 1 — Starter application and Gemini-powered agent workflow scaffolded.**
 
-This repository is being developed incrementally. Features are only marked complete after implementation and testing.
+Implemented in the repository:
+- Next.js + TypeScript application foundation.
+- Gemini provider isolated behind a central model factory.
+- Initial specialist registry: Strategy, Research, Content Writer, Caption & Hashtag, and Quality Assurance.
+- AI Manager orchestration: strategy/research in parallel, content/captions in parallel, followed by quality review.
+- Validated server API route for running the workflow.
+- Responsive dark-mode starter workspace.
+- .gitignore and .env.example to help protect local secrets.
 
-## Product principles
+Not yet implemented or verified:
+- The app has not yet been installed, built, or runtime-tested in a local environment.
+- Live web research and social-platform integrations are not connected.
+- No social account OAuth, analytics, scheduling, publishing, inbox actions, billing, or persistent task history is implemented.
+- The current research specialist produces a research brief/checklist; it does not perform live web searches.
+- The current workflow returns generated drafts only. It cannot publish or message users.
 
-- Human approval is required before publishing, sending messages, spending money, changing account settings, or performing irreversible external actions.
-- Never claim that an external account, API, model provider, or integration is connected unless it has been configured and verified.
-- Never fabricate analytics, audience insights, facts, testimonials, or performance results.
-- Use official platform APIs and OAuth permissions only.
-- Keep secrets out of source control. Use environment variables and deployment secret management.
-- Clearly distinguish demo data, estimates, public information, and verified account data.
+## Tech stack
 
-## Planned capabilities
+- Next.js 16
+- React 19
+- TypeScript
+- Vercel AI SDK
+- Google Gemini via @ai-sdk/google
+- Zod request validation
 
-- Central SociaFlow AI Manager and specialist agent roles
-- Task planning, delegation, coordination, and execution status
-- Content creation and platform-specific repurposing
-- Campaign planning and content calendar
-- Human approval queue
-- Analytics and reporting when real data sources are connected
-- Workflow automation with permission checks
-- Extensible model-provider and integration architecture
-- Responsive dashboard with light and dark themes
+The default model is configured as gemini-3.8-flash and can be changed with GEMINI_MODEL.
 
-## Specialist roles
+## Local setup
 
-The initial agent team is organized into four groups:
+Requirements: Node.js 22 or later, npm, and a Google Gemini API key from Google AI Studio.
 
-1. **Strategy and Research:** Social Media Strategist, Research, Competitor Analysis, Audience Insights, Brand Voice.
-2. **Content Creation:** Content Writer, Caption and Hashtag, Video Script, Image Creative, Video Creative, SEO, Content Repurposing.
-3. **Marketing and Operations:** Campaign Manager, Publishing Planner, Community Manager, Analytics, Automation, Reporting.
-4. **Quality and Safety:** Quality Assurance, Compliance and Safety.
+1. Clone this repository:
+```bash
+git clone https://github.com/hinaarshad302/SociaFlow-AI.git
+cd SociaFlow-AI
+```
 
-These are planned roles until their execution logic is implemented and tested.
+2. Install dependencies:
+```bash
+npm install
+```
 
-## Development roadmap
+3. Create your local environment file:
+```bash
+cp .env.example .env.local
+```
 
-1. Repository and application foundation
-2. Agent runtime, manager instructions, and specialist definitions
-3. Task orchestration, status tracking, and approval gates
-4. Gemini integration with secure server-side configuration
-5. Dashboard and agent execution interface
-6. Content workflows and campaign planning
-7. Social platform integrations through official APIs
-8. Analytics, automation, evaluation, and deployment
+4. Open .env.local and add your key:
+```env
+GEMINI_API_KEY=your_actual_key_here
+GEMINI_MODEL=gemini-3.8-flash
+```
 
-## Security
+5. Start the development server:
+```bash
+npm run dev
+```
 
-This repository must never contain API keys, OAuth tokens, passwords, private customer data, or production secrets. Configure secrets through environment variables or the hosting provider's secret manager.
+6. Open http://localhost:3000.
 
-## Current limitations
+Run a production build and type check before considering the app verified:
+```bash
+npm run typecheck
+npm run build
+```
 
-No social accounts, publishing integrations, analytics sources, payment services, or external model providers are considered connected until explicitly configured and verified.
+## Security and approval principles
+
+- Never commit .env.local, API keys, passwords, OAuth tokens, or private credentials.
+- Store production secrets in the hosting provider's environment-variable settings.
+- Never claim social account access unless an official integration is connected and tested.
+- Never fabricate analytics, current trends, or research findings.
+- Human approval must be required before publishing, sending messages, spending money, changing account settings, or taking irreversible external actions.
+
+## Planned specialist team
+
+Strategy & Research: Social Media Strategist, Research Agent, Competitor Analysis Agent, Audience Insights Agent, Brand Voice Agent.
+
+Content: Content Writer, Caption & Hashtag Agent, Video Script Agent, Image Creative Agent, Video Creative Agent, SEO Agent, Content Repurposing Agent.
+
+Marketing & Operations: Campaign Manager, Publishing Planner, Community Manager, Analytics Agent, Automation Agent, Reporting Agent.
+
+Quality & Safety: Quality Assurance Agent, Compliance & Safety Agent.
+
+Only agents that are actually implemented and tested will be marked complete.
+
+## Roadmap
+
+1. Complete local installation, type-checking, and runtime verification.
+2. Build persistent workflow/task state and approval records.
+3. Add research tools with source attribution.
+4. Add specialist capabilities and content calendar.
+5. Add secure OAuth integrations for supported social platforms.
+6. Add analytics only from real connected data.
+7. Add scheduling and publishing with explicit human approval.
+8. Add subscriptions, usage limits, and team workspaces.
+
+## License
+
+No license has been added yet. All rights and reuse permissions remain reserved by the repository owner until a license is selected.
