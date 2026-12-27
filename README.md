@@ -47,11 +47,23 @@ Limitations:
 - Source publication dates are not guaranteed by the provider's URL-source list; the app shows retrieval time and tells users to verify publication dates at the source.
 - Search coverage is not exhaustive. Important claims must be checked at the linked pages.
 
+
+### Stage 10 — Gemini Image Studio
+- Image creation workspace at `/image-studio`.
+- Validated image-generation endpoint at `POST /api/images/generate`.
+- Uses the direct Google provider's `google.image(...)` model factory with AI SDK `generateImage()`.
+- Default image model: `gemini-3.1-flash-image-preview`, configurable with `GEMINI_IMAGE_MODEL`.
+- User chooses a creative prompt and a supported aspect ratio (1:1, 4:5, 9:16 or 16:9), then explicitly starts generation.
+- Returns the generated image as a browser preview with a download action.
+- No image is generated automatically while opening the page. API usage may incur provider charges or consume quota; users should check their Google AI account pricing and limits.
+- Generated images remain in browser memory for the current page session. They are not uploaded to persistent storage or included in the Content Studio draft automatically.
+- Human review is required for accuracy, text rendering, trademark/likeness rights and brand suitability before external use.
+
 ## Important product limitations
 
 Not yet implemented or verified:
 - No OAuth connection to social accounts, private analytics, inbox actions, scheduling or publishing.
-- No actual image, video or audio generation provider is connected.
+- Video and audio generation providers are not yet connected. Image generation is implemented in Image Studio, but persistent asset storage and automatic handoff into Content Studio are not yet implemented.
 - No persistent workflow history, draft storage, approval ledger, team workspaces, subscriptions or billing.
 - Research results are generated from public web search grounding; they are not a complete market database and do not expose private competitor or account data.
 - The application has not yet completed full local browser QA. GitHub Actions provides automated type checking and production-build validation.
@@ -117,7 +129,7 @@ Never commit `.env.local`, API keys, OAuth tokens or private credentials.
 1. Verify the Stage 9 live research integration in CI and with a configured Gemini key.
 2. Add source-aware research history and exportable reports.
 3. Add deeper official platform policy retrieval and monitoring.
-4. Add media generation providers for image, video and voice.
+4. Add video and voice generation providers, plus persistent asset storage and Content Studio handoff.
 5. Add secure social OAuth integrations.
 6. Add analytics from real connected account data.
 7. Add approval-controlled scheduling and publishing.
