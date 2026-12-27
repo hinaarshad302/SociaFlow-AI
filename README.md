@@ -198,3 +198,12 @@ No license has been added yet. All rights and reuse permissions remain reserved 
 - Added a Supabase SQL migration for workspaces, workspace membership, RLS policies, safe social-account metadata, private encrypted-token storage, OAuth transactions and audit events. Service-role-only RPC functions access the private vault without exposing its schema through the Data API.
 - Added setup instructions in `docs/SUPABASE_SETUP.md` and documented the required environment variables in `.env.example`.
 - No Supabase project has been connected and no migration has been executed against a live database. The next step is owner-side Supabase project setup, then authentication UI and provider-specific OAuth routes.
+
+
+## Stage 16 — Publishing scheduler foundation
+- Publishing workspace at `/scheduler` with destination selection, future date/time validation, local queue listing and local cancellation.
+- Validated request endpoint at `POST /api/publishing/schedule`; validates content length, supported destinations, future ISO timestamp, timezone, internal approval marker and idempotency UUID.
+- Approval Center exposes **Send to Scheduler** only after an internal approval decision; the draft is handed off through temporary browser session storage.
+- Queue records are stored in browser `localStorage` on the current device only. This is a prototype queue, not a durable server-side scheduler, background worker or cross-device calendar.
+- The API endpoint validates a schedule request but does not persist a server job, call a social API or publish content. Client-provided approval status is not a secure authorization boundary; production must verify approval server-side.
+- No social platform OAuth credentials or publishing integrations are active. External publishing remains disabled pending durable storage, authenticated users, official platform permissions and worker infrastructure.
