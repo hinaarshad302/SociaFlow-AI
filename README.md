@@ -171,14 +171,11 @@ Never commit `.env.local`, API keys, OAuth tokens or private credentials.
 
 ## Planned next stages
 
-1. Verify the Stage 9 live research integration in CI and with a configured Gemini key.
-2. Add source-aware research history and exportable reports.
-3. Add deeper official platform policy retrieval and monitoring.
-4. Add speech-aligned subtitles, persistent media storage and automatic Content Studio handoff.
-5. Add secure social OAuth integrations.
-6. Add analytics from real connected account data.
-7. Add approval-controlled scheduling and publishing.
-8. Add persistent storage, team workspaces, billing and enterprise administration.
+1. Add secure social OAuth integrations through official platform APIs and permission scopes.
+2. Add server-side persistent drafts, media assets, review history and team workspaces.
+3. Add approval-controlled scheduling and publishing after each platform integration is verified.
+4. Add analytics from real connected account data, reporting and campaign optimization.
+5. Add billing, subscription controls, audit logs and enterprise administration.
 
 ## License
 
