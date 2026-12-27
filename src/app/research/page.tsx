@@ -70,7 +70,7 @@ export default function ResearchPage() {
           <Link href="/image-studio">Image Studio</Link>
           <Link href="/video-studio">Video Studio</Link>
           <Link href="/voice-studio">Voice Studio</Link><Link href="/compliance">Compliance</Link><Link href="/approval-center">Approval Center</Link>
-          <span className="studio-nav-active">Research</span><Link href="/approval-center">Approval Center</Link>
+          <span className="studio-nav-active">Research</span>
         </nav>
       </header>
 
