@@ -268,3 +268,13 @@ No license has been added yet. All rights and reuse permissions remain reserved 
 - Invitation sending and acceptance are intentionally not enabled until a verified email provider, atomic one-time token consumption, rate limits and audit logging are implemented.
 - Member management requires server-only `SUPABASE_SECRET_KEY`. Never expose this secret to the browser.
 - Supabase database migration and live account/role tests remain pending because no project is currently configured. Existing content, approvals, scheduler and analytics are not yet workspace-partitioned.
+
+
+### Stage 23 — Workspace data isolation foundation
+- Added `public.workspace_records` with mandatory workspace ownership, typed record categories (draft, approval, scheduled_post, analytics_import, campaign), status, JSON payload limit, indexes and timestamps.
+- Enabled RLS: members can read only their workspace records; owner/admin/editor can create and update; owner/admin can delete.
+- Restricted authenticated column grants so workspace_id, record_type and created_by cannot be modified after insert; a database trigger maintains updated_at.
+- Added `/api/workspace-records` GET/POST/PATCH/DELETE. Every operation verifies the signed-in session and membership/role, and filters writes by both record and workspace IDs.
+- Added typed browser helper `src/lib/workspaces/records-client.ts`.
+- Existing approval and scheduler queues remain browser-local and analytics CSV remains browser-parsed. No automatic upload or migration is performed.
+- Migration must be applied to a configured Supabase project before the record API can operate. Cross-account isolation tests remain pending.
