@@ -35,7 +35,7 @@ Not yet implemented or verified:
 - The current workflow cannot publish or message users.
 
 
-## Stage 8 — Platform policy and compliance intelligence
+\n### Content Studio → Compliance handoff\n- Added a **Review in Compliance** action beside the generated draft.\n- The draft and selected platform list are handed to the Compliance page through short-lived browser session storage, then removed from that temporary storage after being read.\n- The user can inspect/edit the transferred text and platforms before manually starting the scan. No automatic approval or publishing occurs.\n- This is a browser-session handoff only; it is not a saved draft, database record or cross-device sync.\n\n## Stage 8 — Platform policy and compliance intelligence
 
 Implemented:
 - Preliminary text-only compliance screening API at POST /api/compliance.
