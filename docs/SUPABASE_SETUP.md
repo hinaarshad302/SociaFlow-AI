@@ -8,6 +8,7 @@ This setup provides the persistent user/workspace foundation and a private encry
 2. Save the database password in your own password manager.
 3. In Project Settings / API, copy the Project URL and the publishable key.
 4. Keep the secret key private. It is server-only and must never use a `NEXT_PUBLIC_` prefix.
+5. In Authentication / URL Configuration, add your local callback (for example `http://localhost:3000/auth/callback`) and your production HTTPS callback URL to the allowed redirect URLs.
 
 ## 2. Configure local environment
 
@@ -20,7 +21,11 @@ Copy `.env.example` to `.env.local` and fill in:
 
 Do not send these values in chat, commit them to GitHub, or put the secret/encryption keys in client-side code. Use your hosting provider's encrypted environment-variable settings for production.
 
-## 3. Apply the database migration
+## 3. Sign-in flow
+
+The app includes a passwordless email magic-link page at `/login` and a PKCE callback at `/auth/callback`. Configure Supabase Auth email delivery and allowlist the callback URLs above. After a new user confirms the link, the database trigger creates their default workspace and owner membership. The auth callback is for SociaFlow workspace sign-in; it is separate from each social platform's OAuth connection.
+
+## 4. Apply the database migration
 
 Install the Supabase CLI using the official instructions: https://supabase.com/docs/guides/cli
 
@@ -38,17 +43,17 @@ Review the migration before applying it to any production database. The migratio
 - `social_connections`, which exposes safe account metadata to workspace members only.
 - A non-API-exposed `private` schema for encrypted OAuth tokens, short-lived OAuth transactions and audit events.
 
-## 4. Security model
+## 5. Security model
 
 - Supabase Auth sessions use secure, HTTP-only-compatible cookie handling through `@supabase/ssr`.
 - The Next.js 16 `src/proxy.ts` refreshes and verifies session claims.
 - The browser uses only the publishable key.
 - The server-only admin client uses `SUPABASE_SECRET_KEY`; this key bypasses RLS and must never reach the browser.
 - Social access/refresh tokens are encrypted with AES-256-GCM before storage. The encryption key is separate from the Supabase keys.
-- Raw provider tokens and OAuth transaction verifiers live in the private schema and are not granted to `anon` or `authenticated`.
+- Raw provider tokens and OAuth transaction verifiers live in the private schema and are not granted to `anon` or `authenticated`. Service-role-only public RPC functions provide controlled server access without exposing the private schema through the Data API.
 - OAuth state is generated from cryptographically secure random bytes and hashed before persistence. PKCE uses S256.
 
-## 5. Current limitations
+## 6. Current limitations
 
 - No live Supabase project has been linked or migrated by the development agent.
 - No user login UI or social provider OAuth callback has been enabled yet.
