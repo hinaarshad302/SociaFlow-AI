@@ -6,6 +6,7 @@ import { useWorkspace } from "@/components/workspace-context";
 import "./workspaces.css";
 
 type Workspace = { id: string; name: string; created_at?: string; updated_at?: string; role: string };
+type WorkspaceMember = { userId: string; email: string | null; role: string; joinedAt: string };
 type SessionResponse = { configured: boolean; authenticated: boolean; user: { id: string; email?: string } | null; notice?: string };
 
 export default function WorkspacesPage() {
@@ -20,6 +21,9 @@ export default function WorkspacesPage() {
   const [renaming, setRenaming] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [members, setMembers] = useState<WorkspaceMember[]>([]);
+  const [membersLoading, setMembersLoading] = useState(false);
+  const [memberBusy, setMemberBusy] = useState("");
 
   const loadWorkspaces = useCallback(async () => {
     setLoading(true); setError(""); setNotice("");
@@ -77,6 +81,44 @@ export default function WorkspacesPage() {
   }
 
   const selected = workspaces.find((workspace) => workspace.id === selectedId);
+
+  const loadMembers = useCallback(async () => {
+    if (!selected || (selected.role !== "owner" && selected.role !== "admin")) { setMembers([]); return; }
+    setMembersLoading(true);
+    try {
+      const response = await fetch(`/api/workspace-members?workspaceId=${encodeURIComponent(selected.id)}`, { cache: "no-store" });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Unable to load team members.");
+      setMembers(Array.isArray(data.members) ? data.members as WorkspaceMember[] : []);
+    } catch (caught) { setError(caught instanceof Error ? caught.message : "Unable to load team members."); setMembers([]); }
+    finally { setMembersLoading(false); }
+  }, [selected?.id, selected?.role]);
+
+  useEffect(() => { void loadMembers(); }, [loadMembers]);
+
+  async function updateMember(member: WorkspaceMember, role: string) {
+    if (!selected) return;
+    setMemberBusy(member.userId); setError(""); setNotice("");
+    try {
+      const response = await fetch("/api/workspace-members", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ workspaceId: selected.id, memberUserId: member.userId, role }) });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Unable to update member.");
+      await loadMembers(); setNotice("Member role updated.");
+    } catch (caught) { setError(caught instanceof Error ? caught.message : "Unable to update member."); }
+    finally { setMemberBusy(""); }
+  }
+
+  async function removeMember(member: WorkspaceMember) {
+    if (!selected || !window.confirm(`Remove ${member.email || "this member"} from ${selected.name}?`)) return;
+    setMemberBusy(member.userId); setError(""); setNotice("");
+    try {
+      const response = await fetch("/api/workspace-members", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ workspaceId: selected.id, memberUserId: member.userId }) });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Unable to remove member.");
+      await loadMembers(); setNotice("Member removed from workspace.");
+    } catch (caught) { setError(caught instanceof Error ? caught.message : "Unable to remove member."); }
+    finally { setMemberBusy(""); }
+  }
   useEffect(() => { setRename(selected?.name || ""); }, [selected?.id, selected?.name]);
 
   return (
@@ -101,6 +143,20 @@ export default function WorkspacesPage() {
             <form className="workspace-panel workspace-create" onSubmit={createWorkspace}><span className="step-label">CREATE A SPACE</span><h2>New workspace</h2><p>Start a separate space for a brand, client, or team. Your signed-in account becomes its owner.</p><label htmlFor="workspace-name">Workspace name</label><input id="workspace-name" value={name} onChange={(event) => setName(event.target.value)} placeholder="e.g. Hina Mart Marketing" minLength={1} maxLength={100} required /><button className="workspace-create-button" type="submit" disabled={creating || !name.trim()}>{creating ? "Creating…" : "Create workspace"}</button></form>
             <div className="workspace-panel workspace-selected"><span className="step-label">WORKSPACE SETTINGS</span>{selected ? <><h2>{selected.name}</h2><p>Current active workspace: <strong>{selected.id === activeWorkspaceId ? "Yes" : "No"}</strong></p><p>Your role: <strong>{selected.role}</strong></p>{(selected.role === "owner" || selected.role === "admin") ? <form className="workspace-rename" onSubmit={renameWorkspace}><label htmlFor="workspace-rename">Rename workspace</label><input id="workspace-rename" value={rename} onChange={(event) => setRename(event.target.value)} minLength={1} maxLength={100} required /><button type="submit" disabled={renaming || !rename.trim() || rename.trim() === selected.name}>{renaming ? "Saving…" : "Save workspace name"}</button></form> : <small>Only workspace owners and admins can rename this space.</small>}</> : <p>Select a workspace to see its settings.</p>}</div>
           </div>
+            {selected && (selected.role === "owner" || selected.role === "admin") && <section className="workspace-panel team-panel">
+              <div className="workspace-panel-heading"><div><span className="step-label">TEAM ACCESS</span><h2>Workspace members</h2></div><span className="workspace-count">{members.length} members</span></div>
+              <p>Manage people already added to this workspace. New invitations are not enabled yet.</p>
+              {membersLoading ? <p className="workspace-empty">Loading team members…</p> : members.length === 0 ? <p className="workspace-empty">No team members found.</p> :
+                <div className="team-member-list">{members.map((member) => <div className="team-member-row" key={member.userId}>
+                  <div className="team-member-identity"><strong>{member.email || "Email unavailable"}</strong><small>{member.userId.slice(0, 8)}… · {member.role}</small></div>
+                  {member.role !== "owner" && member.userId !== session?.user?.id && <div className="team-member-actions">
+                    {(selected.role === "owner" || member.role === "editor" || member.role === "analyst") && <select aria-label={`Role for ${member.email || member.userId}`} value={member.role} disabled={memberBusy === member.userId} onChange={(event) => void updateMember(member, event.target.value)}>
+                      {selected.role === "owner" && <option value="admin">Admin</option>}<option value="editor">Editor</option><option value="analyst">Analyst</option>
+                    </select>}
+                    <button type="button" className="team-remove" disabled={memberBusy === member.userId} onClick={() => void removeMember(member)}>Remove</button>
+                  </div>}
+                </div>)}</div>}
+            </section>}
         </section>
       </>}
       {error && <div className="workspace-error" role="alert">{error}</div>}
