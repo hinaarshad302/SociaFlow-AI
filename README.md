@@ -72,11 +72,23 @@ Limitations:
 - If Google returns only a protected file URI rather than inline video bytes, this version reports that limitation instead of pretending a playable asset was delivered.
 - Video generation is experimental and provider behavior may change. Human review is required before publishing.
 
+### Stage 12 — Gemini Voiceover & Subtitle Studio
+- Voice workspace at `/voice-studio`.
+- Validated audio generation endpoint at `POST /api/audio/generate`.
+- Uses the Gemini Interactions API on `v1beta` with `gemini-3.8-flash-lite-tts` by default; configurable through `GEMINI_TTS_MODEL`.
+- Supports a curated selection of prebuilt voices, editable delivery style, and multilingual text input including Urdu and English (the model detects language from the script).
+- Requires explicit user confirmation before a generation request that may consume paid quota or incur charges.
+- Returns WAV audio for in-browser playback and download when the provider returns audio data.
+- Includes editable script-based SRT export with estimated sentence timings. These are not speech-aligned captions; review and synchronize them in a video editor.
+- Uses `store: false` for the TTS interaction. SociaFlow does not persist generated audio or scripts; audio is held in browser memory for the current page session.
+- Model availability, account verification, quota, billing and language quality depend on Google. Check the current Google AI Studio model access and pricing before generating.
+- Voice names are prebuilt voice IDs with documented vocal characteristics, not guaranteed gender identities. Only use voices and scripts you have rights to use.
+
 ## Important product limitations
 
 Not yet implemented or verified:
 - No OAuth connection to social accounts, private analytics, inbox actions, scheduling or publishing.
-- Audio generation providers are not yet connected. Image generation is implemented in Image Studio and text-to-video is implemented in Video Studio; persistent asset storage and automatic handoff into Content Studio are not yet implemented.
+- Voiceover generation is implemented in Voice Studio. Speech-aligned subtitle timing, persistent asset storage and automatic handoff between media studios and Content Studio are not yet implemented.
 - No persistent workflow history, draft storage, approval ledger, team workspaces, subscriptions or billing.
 - Research results are generated from public web search grounding; they are not a complete market database and do not expose private competitor or account data.
 - The application has not yet completed full local browser QA. GitHub Actions provides automated type checking and production-build validation.
@@ -142,7 +154,7 @@ Never commit `.env.local`, API keys, OAuth tokens or private credentials.
 1. Verify the Stage 9 live research integration in CI and with a configured Gemini key.
 2. Add source-aware research history and exportable reports.
 3. Add deeper official platform policy retrieval and monitoring.
-4. Add voice generation providers, plus persistent media storage and automatic Content Studio handoff.
+4. Add speech-aligned subtitles, persistent media storage and automatic Content Studio handoff.
 5. Add secure social OAuth integrations.
 6. Add analytics from real connected account data.
 7. Add approval-controlled scheduling and publishing.
