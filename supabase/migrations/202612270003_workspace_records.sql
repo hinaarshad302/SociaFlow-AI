@@ -53,6 +53,13 @@ security invoker
 set search_path = ''
 as $$
 begin
+  -- Any material content edit invalidates a prior approval automatically.
+  if tg_op = 'UPDATE'
+     and old.status = 'approved'
+     and (new.title is distinct from old.title or new.payload is distinct from old.payload) then
+    new.status = 'pending';
+  end if;
+
   if new.status in ('approved', 'scheduled', 'completed')
      and not public.has_workspace_role(new.workspace_id, array['owner', 'admin']) then
     raise exception 'Only workspace owners or admins may set this record status';
