@@ -287,3 +287,12 @@ No license has been added yet. All rights and reuse permissions remain reserved 
 - If workspace storage is not configured or the migration is not applied, the page falls back to browser-local mode and displays the storage limitation.
 - A local draft received while database mode is active must be saved to the workspace before it becomes durable.
 - Live Supabase and two-account tenant-isolation tests remain pending because no Supabase project is configured.
+
+
+### Stage 25 — Workspace-secured durable Scheduler foundation
+- Added `POST /api/publishing/jobs` to require a verified Supabase session, workspace membership, a persisted approval record with status `approved`, and an exact match between approved draft/platforms and the requested schedule before writing to Upstash.
+- Added workspace-scoped `GET /api/publishing/jobs` and `DELETE /api/publishing/jobs` routes. Job cancellation verifies workspace ownership and only cancels active scheduled jobs.
+- Connected Approval Center handoff to pass the persisted approval record ID; the Scheduler now loads and cancels durable jobs when Supabase and Upstash are configured.
+- Drafts without a persisted workspace approval remain in the explicitly labelled browser-local planning queue. Existing local queue backups remain available.
+- Important: durable queue storage is implemented, but no background worker/cron, atomic claim/retry/dead-letter flow, platform OAuth, or social publishing is active. A queued job will not publish automatically.
+- Runtime verification is pending because this environment has not connected a Supabase project or configured the Upstash credentials.
