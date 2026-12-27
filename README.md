@@ -217,3 +217,12 @@ No license has been added yet. All rights and reuse permissions remain reserved 
 - Validates required headers, dates and file size; no fabricated demo metrics are presented as real account data.
 - CSV parsing stays in the browser and is not uploaded to the application server.
 - This is an import/reporting foundation, not a live social account analytics integration. Platform exports may use different column names and need to be mapped to the required template.
+
+
+### Stage 18 — Durable queue storage adapter (infrastructure foundation)
+- Added a server-only Upstash Redis adapter at `src/lib/persistence/upstash-queue.ts`.
+- Supports durable job records, scheduled-time sorted-set indexing, per-workspace idempotency reservations, transactional record/index writes, workspace-filtered reads and cancellation.
+- Added `@upstash/redis` and optional server-only `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` environment variables.
+- Added `docs/UPSTASH_QUEUE_SETUP.md` with free-tier setup guidance and security requirements.
+- The adapter is not yet connected to public Scheduler endpoints. Authentication, server-verified approvals, workspace ownership, atomic worker claiming/retries and official platform OAuth must be completed before enabling it.
+- The browser Scheduler remains localStorage-based until those protections are in place. No social post is published by this stage.
