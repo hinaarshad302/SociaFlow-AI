@@ -278,3 +278,12 @@ No license has been added yet. All rights and reuse permissions remain reserved 
 - Added typed browser helper `src/lib/workspaces/records-client.ts`.
 - Existing approval and scheduler queues remain browser-local and analytics CSV remains browser-parsed. No automatic upload or migration is performed.
 - Migration must be applied to a configured Supabase project before the record API can operate. Cross-account isolation tests remain pending.
+
+
+### Stage 24 — Workspace-backed Approval Center
+- Approval Center now reads approval records from the selected workspace through the authenticated workspace records API.
+- New drafts can be saved to the workspace; owners/admins can record approval decisions and delete persisted approval records, while editors can prepare and save drafts and analysts remain read-only.
+- Existing browser-local approvals are preserved as a separate local queue. An explicit import action migrates those drafts into the active workspace; no silent upload occurs.
+- If workspace storage is not configured or the migration is not applied, the page falls back to browser-local mode and displays the storage limitation.
+- A local draft received while database mode is active must be saved to the workspace before it becomes durable.
+- Live Supabase and two-account tenant-isolation tests remain pending because no Supabase project is configured.
