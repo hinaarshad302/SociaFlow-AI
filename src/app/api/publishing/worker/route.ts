@@ -24,6 +24,13 @@ async function processDueJobs(request: Request) {
   if (!authorized(request)) return response({ error: "Unauthorized worker request." }, 401);
   if (!isDurableQueueConfigured()) return response({ error: "Durable queue is not configured." }, 503);
 
+  let db;
+  try {
+    db = createAdminClient();
+  } catch {
+    return response({ error: "Worker database access is not configured." }, 503);
+  }
+
   let jobs;
   try {
     jobs = await claimDueScheduledJobs(10);
@@ -31,12 +38,6 @@ async function processDueJobs(request: Request) {
     return response({ error: "Unable to claim due publishing jobs." }, 503);
   }
 
-  let db;
-  try {
-    db = createAdminClient();
-  } catch {
-    return response({ error: "Worker database access is not configured." }, 503);
-  }
   const results: Array<{ jobId: string; status: string; detail: string }> = [];
 
   for (const job of jobs) {
