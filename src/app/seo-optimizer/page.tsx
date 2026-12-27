@@ -65,6 +65,14 @@ export default function SeoOptimizerPage() {
     }
   }
 
+  function sendToApproval() {
+    if (!result) return;
+    sessionStorage.setItem("sociaflow:approval-draft", result.report);
+    sessionStorage.setItem("sociaflow:approval-platforms", JSON.stringify(result.platforms));
+    sessionStorage.setItem("sociaflow:approval-source", "SEO Optimizer");
+    window.location.href = "/approval-center";
+  }
+
   return (
     <main className="studio-shell">
       <header className="topbar">
