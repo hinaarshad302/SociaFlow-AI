@@ -316,3 +316,15 @@ No license has been added yet. All rights and reuse permissions remain reserved 
 - Retry is intentionally limited to failed jobs. Jobs in `awaiting_publisher` cannot be retried until official platform publishing integration is available.
 - Scheduler now filters the durable list to active scheduled jobs; the Monitor displays full history.
 - Live tests still require Supabase and Upstash configuration. No publishing is performed by the monitor or retry action.
+
+
+### Stage 28 — YouTube OAuth first-provider foundation
+- Added workspace owner/admin-only Google OAuth authorization start and callback routes for YouTube.
+- Uses one-time hashed state, a 10-minute expiry, PKCE S256 and server-side encrypted PKCE verifier storage.
+- Requests the least-privilege `youtube.readonly` scope and fetches the authorized channel metadata through YouTube Data API v3.
+- Encrypts access/refresh tokens using AES-256-GCM and stores them through service-role-only vault RPCs; browser APIs expose only safe connection metadata.
+- Added workspace-scoped `GET /api/connections` and updated Connections UI to show connected YouTube channels. Other platform connect actions remain disabled.
+- Added a narrow service-role-only audit RPC migration for private connection events.
+- YouTube publishing is NOT enabled by this read-only scope. Upload permission, Google OAuth app verification where required, provider-specific publishing logic and human approval remain separate work.
+- Requires Supabase migrations, `APP_URL`, `YOUTUBE_CLIENT_ID`, `YOUTUBE_CLIENT_SECRET`, `SOCIAL_TOKEN_ENCRYPTION_KEY`, and a Google OAuth Web client with the exact redirect URI `/api/connections/youtube/callback`.
+- No live OAuth flow has been tested; Supabase and Google OAuth credentials have not yet been configured in this environment.
