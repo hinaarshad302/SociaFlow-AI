@@ -20,6 +20,7 @@ export type DurableScheduledJob = {
 const JOB_PREFIX = "sociaflow:publishing:job:";
 const QUEUE_KEY = "sociaflow:publishing:scheduled";
 const PROCESSING_KEY = "sociaflow:publishing:processing";
+const HISTORY_KEY = "sociaflow:publishing:history";
 const IDEMPOTENCY_PREFIX = "sociaflow:publishing:idempotency:";
 
 let client: Redis | null = null;
@@ -48,6 +49,7 @@ export async function saveScheduledJob(job: DurableScheduledJob): Promise<void> 
     const transaction = redis.multi();
     transaction.set(JOB_PREFIX + job.id, job);
     transaction.zadd(QUEUE_KEY, { score: Date.parse(job.scheduledAt), member: job.id });
+    transaction.zadd(HISTORY_KEY, { score: Date.parse(job.createdAt), member: job.id });
     await transaction.exec();
   } catch (error) {
     await redis.del(IDEMPOTENCY_PREFIX + job.workspaceId + ":" + job.id);
@@ -74,9 +76,9 @@ export async function cancelScheduledJob(jobId: string, workspaceId: string): Pr
 export async function listScheduledJobs(workspaceId: string, limit = 100): Promise<DurableScheduledJob[]> {
   const safeLimit = Math.max(1, Math.min(500, Math.floor(limit)));
   const redis = getRedis();
-  const ids = await redis.zrange<string[]>(QUEUE_KEY, 0, safeLimit - 1);
+  const ids = await redis.zrange<string[]>(HISTORY_KEY, 0, safeLimit - 1, { rev: true });
   const jobs = await Promise.all(ids.map((id) => redis.get<DurableScheduledJob>(JOB_PREFIX + id)));
-  return jobs.filter((job): job is DurableScheduledJob => Boolean(job && job.workspaceId === workspaceId && job.status === "scheduled"));
+  return jobs.filter((job): job is DurableScheduledJob => Boolean(job && job.workspaceId === workspaceId));
 }
 
 
@@ -152,4 +154,23 @@ export async function finishScheduledJob(
   transaction.zrem(PROCESSING_KEY, jobId);
   await transaction.exec();
   return true;
+}
+
+const RETRY_JOB_SCRIPT = `
+local raw = redis.call("GET", KEYS[1])
+if not raw then return 0 end
+local job = cjson.decode(raw)
+if job.workspaceId ~= ARGV[1] or job.status ~= "failed" then return 0 end
+job.status = "scheduled"
+job.lastError = nil
+job.claimedAt = nil
+redis.call("SET", KEYS[1], cjson.encode(job))
+redis.call("ZADD", KEYS[2], tonumber(ARGV[2]), ARGV[3])
+redis.call("ZREM", KEYS[3], ARGV[3])
+return 1
+`;
+
+export async function retryFailedScheduledJob(jobId: string, workspaceId: string): Promise<boolean> {
+  const result = await getRedis().eval<number>(RETRY_JOB_SCRIPT, [JOB_PREFIX + jobId, QUEUE_KEY, PROCESSING_KEY], [workspaceId, String(Date.now()), jobId]);
+  return result === 1;
 }
