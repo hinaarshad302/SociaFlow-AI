@@ -108,7 +108,7 @@ export default function VideoStudioPage() {
           <Link href="/research">Research</Link>
           <Link href="/seo-optimizer">SEO Optimizer</Link>
           <Link href="/image-studio">Image Studio</Link>
-          <span className="studio-nav-active">Video Studio</span><Link href="/approval-center">Approval Center</Link>
+          <span className="studio-nav-active">Video Studio</span>
           <Link href="/voice-studio">Voice Studio</Link><Link href="/compliance">Compliance</Link><Link href="/approval-center">Approval Center</Link>
         </nav>
       </header>
