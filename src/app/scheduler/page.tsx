@@ -62,7 +62,7 @@ export default function SchedulerPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           draft, platforms: selected, scheduledAt: new Date(scheduledAt).toISOString(),
-          timezone, approvalStatus: "approved", idempotencyKey: crypto.randomUUID(),
+          timezone, idempotencyKey: crypto.randomUUID(),
         }),
       });
       const result = await response.json();
@@ -90,7 +90,7 @@ export default function SchedulerPage() {
       <section className="studio-hero">
         <span className="eyebrow">PUBLISHING OPERATIONS / STAGE 16</span>
         <h1>Plan it. Approve it. <span>Schedule it.</span></h1>
-        <p>Prepare approved content for a future publishing workflow. This first version validates schedules and keeps a local browser queue; it does not publish or run background jobs.</p>
+        <p>Prepare content for a future publishing workflow. This first version validates schedules and keeps a local browser queue; it does not verify approvals, publish or run background jobs.</p>
       </section>
       <div className="approval-stats">
         <div><strong>{activeItems.length}</strong><span>Local scheduled items</span></div>
@@ -102,14 +102,14 @@ export default function SchedulerPage() {
         <section className="studio-output">
           <div className="panel-heading"><div><span className="step-label">01 / NEW SCHEDULE</span><h2>Prepare a post</h2></div></div>
           <form onSubmit={addToQueue}>
-            <label htmlFor="schedule-draft">Approved content</label>
+            <label htmlFor="schedule-draft">Content draft</label>
             <textarea id="schedule-draft" className="draft-editor" style={{minHeight:220}} value={draft} onChange={(e) => setDraft(e.target.value)} minLength={20} maxLength={15000} required placeholder="Paste an internally approved social media draft here, or send one from Approval Center..." />
             <label>Destination platforms</label>
             <div className="platform-list">{platforms.map((platform) => <button key={platform} type="button" className={selected.includes(platform) ? "platform selected" : "platform"} aria-pressed={selected.includes(platform)} onClick={() => toggle(platform)}>{selected.includes(platform) ? "✓ " : "+ "}{platform}</button>)}</div>
             <label htmlFor="scheduled-at">Schedule date and time (your local timezone)</label>
             <input id="scheduled-at" type="datetime-local" value={scheduledAt} onChange={(e) => setScheduledAt(e.target.value)} required />
             <button className="run-button" type="submit" disabled={busy || draft.trim().length < 20 || selected.length === 0 || !scheduledAt}>{busy ? "Validating..." : "Validate & add to local queue →"}</button>
-            <p className="form-footnote">Only internally approved content should be added. This prototype's approval flag is a workflow safeguard, not a server-authenticated approval record.</p>
+            <p className="form-footnote">Sending a draft from Approval Center is available only after an internal approval decision. Direct entry here is for local planning and is not proof of approval.</p>
           </form>
           {error && <p className="error-panel">{error}</p>}
           {message && <p className="result-notice">{message}</p>}
