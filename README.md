@@ -296,3 +296,13 @@ No license has been added yet. All rights and reuse permissions remain reserved 
 - Drafts without a persisted workspace approval remain in the explicitly labelled browser-local planning queue. Existing local queue backups remain available.
 - Important: durable queue storage is implemented, but no background worker/cron, atomic claim/retry/dead-letter flow, platform OAuth, or social publishing is active. A queued job will not publish automatically.
 - Runtime verification is pending because this environment has not connected a Supabase project or configured the Upstash credentials.
+
+
+### Stage 26 — Authenticated background queue worker foundation
+- Added `GET/POST /api/publishing/worker`, protected by a constant-time comparison of the Bearer token against server-only `CRON_SECRET`. Vercel Cron invokes the GET route; manual POST invocation uses the same authentication.
+- Added `vercel.json` to invoke the worker once per minute and documented the required `CRON_SECRET` environment variable in `.env.example`.
+- Added an atomic Redis Lua claim operation: due jobs move from the scheduled sorted set to a processing lease set and are marked processing in one Redis operation, preventing two workers from claiming the same queued job simultaneously.
+- Added a five-minute processing lease. If a worker crashes, the next claim pass returns expired processing jobs to the due queue for another verification attempt.
+- Worker re-checks the workspace approval record and exact approved draft/platform list before progressing a job.
+- Because no official social publishing provider is connected, verified jobs stop in `awaiting_publisher`; jobs with revoked/missing/mismatched approval become `failed`. The worker explicitly reports `published: 0` and never pretends a post was sent.
+- Production publishing, provider-specific retries, dead-letter operations, OAuth token retrieval, platform rate-limit handling and live runtime tests remain pending. Configure `CRON_SECRET`, Supabase and Upstash in the deployment environment before enabling the cron.
