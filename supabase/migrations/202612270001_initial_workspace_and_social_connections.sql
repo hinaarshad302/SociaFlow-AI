@@ -183,9 +183,6 @@ begin
   values ('My Workspace', new.id)
   returning id into new_workspace_id;
 
-  insert into public.workspace_members (workspace_id, user_id, role)
-  values (new_workspace_id, new.id, 'owner');
-
   return new;
 end;
 $$;
@@ -198,3 +195,26 @@ create trigger on_auth_user_created_create_workspace
 comment on table private.social_connection_secrets is 'Encrypted third-party OAuth tokens. Never expose through the Supabase Data API.';
 comment on table private.oauth_transactions is 'Short-lived, one-time OAuth state and encrypted PKCE verifier records.';
 comment on table public.social_connections is 'Safe social account metadata only; provider credentials are stored in private.social_connection_secrets.';
+
+
+-- Every workspace creator becomes its initial owner. This also supports
+-- workspaces created after signup without allowing clients to add arbitrary
+-- membership rows directly.
+create or replace function public.handle_new_workspace_owner()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  insert into public.workspace_members (workspace_id, user_id, role)
+  values (new.id, new.created_by, 'owner')
+  on conflict (workspace_id, user_id) do nothing;
+  return new;
+end;
+$$;
+
+drop trigger if exists on_workspace_created_add_owner on public.workspaces;
+create trigger on_workspace_created_add_owner
+  after insert on public.workspaces
+  for each row execute procedure public.handle_new_workspace_owner();
