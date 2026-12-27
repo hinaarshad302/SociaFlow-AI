@@ -11,7 +11,7 @@ function isQueueItem(value: unknown): value is QueueItem {
   const item = value as Record<string, unknown>;
   return typeof item.id === "string" && typeof item.draft === "string" &&
     item.draft.trim().length >= 20 && Array.isArray(item.platforms) &&
-    item.platforms.length > 0 && item.platforms.every((p) => platforms.includes(p as Platform)) &&
+    item.platforms.length > 0 && new Set(item.platforms).size === item.platforms.length && item.platforms.every((p) => platforms.includes(p as Platform)) &&
     typeof item.scheduledAt === "string" && Number.isFinite(Date.parse(item.scheduledAt)) &&
     typeof item.timezone === "string" && typeof item.createdAt === "string" &&
     Number.isFinite(Date.parse(item.createdAt)) &&
@@ -72,6 +72,11 @@ export default function SchedulerPage() {
   async function addToQueue(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setBusy(true); setError(""); setMessage("");
+    if (items.length >= 1000) {
+      setError("Local queue limit reached (1,000 items). Export a backup before removing older entries.");
+      setBusy(false);
+      return;
+    }
     try {
       const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
       const response = await fetch("/api/publishing/schedule", {
@@ -115,10 +120,16 @@ export default function SchedulerPage() {
         parsed && typeof parsed === "object" && Array.isArray((parsed as { items?: unknown }).items)
           ? (parsed as { items: unknown[] }).items : null;
       if (!rawItems) throw new Error("This file is not a SociaFlow queue backup.");
+      if (rawItems.length > 1000) throw new Error("Backup contains too many entries (maximum 1,000).");
       const validItems = rawItems.filter(isQueueItem);
       if (validItems.length === 0) throw new Error("No valid queue entries were found in this backup.");
       const existingIds = new Set(items.map((item) => item.id));
-      const uniqueItems = validItems.filter((item) => !existingIds.has(item.id));
+      const uniqueItems = validItems.filter((item) => {
+        if (existingIds.has(item.id)) return false;
+        existingIds.add(item.id);
+        return true;
+      });
+      if (items.length + uniqueItems.length > 1000) throw new Error("Import would exceed the 1,000-entry local queue limit. Export a backup and remove old entries first.");
       setItems((current) => [...uniqueItems, ...current]);
       setMessage(`Imported ${uniqueItems.length} item(s). ${validItems.length - uniqueItems.length} duplicate item(s) were skipped.`);
     } catch (caught) {
