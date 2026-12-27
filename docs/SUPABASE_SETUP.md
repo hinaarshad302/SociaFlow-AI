@@ -53,10 +53,19 @@ Review the migration before applying it to any production database. The migratio
 - Raw provider tokens and OAuth transaction verifiers live in the private schema and are not granted to `anon` or `authenticated`. Service-role-only public RPC functions provide controlled server access without exposing the private schema through the Data API.
 - OAuth state is generated from cryptographically secure random bytes and hashed before persistence. PKCE uses S256.
 
-## 6. Current limitations
+## 6. Workspace API
+
+After applying the migration and configuring Supabase:
+
+- `GET /api/workspaces` returns the current verified user's workspace memberships and safe workspace metadata.
+- `POST /api/workspaces` accepts JSON such as `{"name":"Marketing Team"}`; the server derives the owner from the verified session and the database trigger creates the owner membership.
+- The API does not accept user IDs, roles, or membership changes from the client. Invitations and role administration need a separate, audited workflow.
+- `GET /api/auth/session` returns minimal session status and never returns access tokens or raw claims.
+
+## 7. Current limitations
 
 - No live Supabase project has been linked or migrated by the development agent.
-- No user login UI or social provider OAuth callback has been enabled yet.
+- The login UI, session status endpoint and workspace API are implemented, but cannot be used until Supabase is configured and the migration is applied.
 - The migration has not been executed against a real database; review and apply it to your own project.
 - Social connection records can be written only by trusted server-side code using the secret key. Add authenticated workspace checks to every such route before use.
 - Do not enable provider connection or publishing endpoints until callback allowlists, state consumption, PKCE verification, token refresh/rotation, revocation and audit logging are implemented and tested.
