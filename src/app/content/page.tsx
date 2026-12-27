@@ -92,7 +92,14 @@ ${stage.output}`)
     window.location.href = "/seo-optimizer";
   }
 
-  function sendToApproval() {\n    sessionStorage.setItem("sociaflow:approval-draft", draft);\n    sessionStorage.setItem("sociaflow:approval-platforms", JSON.stringify(selectedPlatforms));\n    sessionStorage.setItem("sociaflow:approval-source", "Content Studio");\n    window.location.href = "/approval-center";\n  }\n\n  function reviewInCompliance() {
+  function sendToApproval() {
+    sessionStorage.setItem("sociaflow:approval-draft", draft);
+    sessionStorage.setItem("sociaflow:approval-platforms", JSON.stringify(selectedPlatforms));
+    sessionStorage.setItem("sociaflow:approval-source", "Content Studio");
+    window.location.href = "/approval-center";
+  }
+
+  function reviewInCompliance() {
     sessionStorage.setItem("sociaflow:compliance-draft", draft);
     sessionStorage.setItem("sociaflow:compliance-platforms", JSON.stringify(selectedPlatforms));
     window.location.href = "/compliance?from=content";
