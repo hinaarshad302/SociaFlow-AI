@@ -55,9 +55,7 @@ export default function ContentStudioPage() {
       `Voiceover preference: ${voice}`,
       "Return clearly separated sections where relevant: creative strategy and audience angle; 3 title/hook options; final platform-adapted copy or script; description/caption and CTA; relevant keywords and hashtags with rationale; visual direction; a detailed image-generation prompt in valid JSON; if video is requested, scene-by-scene storyboard and a detailed video-generation prompt; voiceover script and subtitle guidance if requested; platform-specific compliance considerations and assumptions.",
       "Do not claim to generate an actual image, video or audio file. Provide production prompts and scripts only when generation tools are not connected. Do not invent trend data, analytics, sources, product claims or platform policy requirements. Mark anything requiring verification. Return useful, specific, polished work rather than generic advice."
-    ].join("
-
-");
+    ].join("\n\n");
 
     try {
       const response = await fetch("/api/manager", {
@@ -74,11 +72,7 @@ export default function ContentStudioPage() {
         .map((stage) => `## ${stage.agentId.replaceAll("-", " ").toUpperCase()}
 
 ${stage.output}`)
-        .join("
-
----
-
-");
+        .join("\n\n---\n\n");
       setDraft(output || "No successful agent output was returned. Please revise the brief and try again.");
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Unable to generate content.");
