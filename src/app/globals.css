@@ -161,3 +161,15 @@ footer { display: flex; justify-content: space-between; gap: 12px; color: #69758
 .video-consent input { margin-top: 3px; flex: 0 0 auto; accent-color: #a99aff; }
 .video-studio-layout .studio-empty small { display: block; margin-top: 12px; overflow-wrap: anywhere; color: #8f9bb2; }
 @media (max-width: 900px) { .video-studio-layout { grid-template-columns: 1fr; } }
+
+
+/* Voice Studio */
+.voice-studio-layout { align-items: stretch; }
+.voice-output { min-width: 0; }
+.audio-result-card { display: flex; flex-direction: column; align-items: flex-start; gap: 9px; padding: 22px; border: 1px solid var(--border); border-radius: 13px; background: #0a101c; }
+.audio-wave-icon { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 15px; background: #9b8cff18; color: #b5aaff; font-size: 25px; }
+.audio-result-card strong { color: var(--text); font: 700 16px Manrope, sans-serif; }
+.audio-result-card p { color: var(--muted); font-size: 11px; margin: 0; overflow-wrap: anywhere; }
+.audio-result-card audio { width: 100%; margin-top: 14px; }
+.voice-output .download-image-button { margin-right: 8px; }
+@media (max-width: 900px) { .voice-studio-layout { grid-template-columns: 1fr; } }
