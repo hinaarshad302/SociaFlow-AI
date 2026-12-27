@@ -10,7 +10,8 @@ type WorkflowResult = {
   planningMode: "gemini" | "rules";
   selectedAgents: Array<{ agentId: string; reason: string }>;
   summary: { total: number; completed: number; failed: number; executionWaves: number };
-  stages: Array<{ taskId: string; agentId: string; phase: "planning" | "production" | "review"; dependsOn: string[]; status: "completed" | "failed"; output: string; error?: string; executionWave: number }>;\n  taskGraph: Array<{ taskId: string; agentId: string; phase: "planning" | "production" | "review"; dependsOn: string[] }>;
+  stages: Array<{ taskId: string; agentId: string; phase: "planning" | "production" | "review"; dependsOn: string[]; status: "completed" | "failed"; output: string; error?: string; executionWave: number }>;
+  taskGraph: Array<{ taskId: string; agentId: string; phase: "planning" | "production" | "review"; dependsOn: string[] }>;
   notice: string;
 };
 
