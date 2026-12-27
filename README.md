@@ -188,3 +188,12 @@ No license has been added yet. All rights and reuse permissions remain reserved 
 - OAuth connect actions are intentionally disabled. The repository has no database, authenticated workspace ownership or encrypted token vault yet; enabling callbacks before those controls exist would put user credentials at risk.
 - No social account is connected and no provider token is stored. This stage is an integration foundation, not a completed OAuth integration.
 - Next: choose and provision persistent storage, add authenticated workspace ownership and token encryption, then implement one provider OAuth flow at a time.
+
+### Stage 15 — Supabase workspace and credential-vault foundation
+- Added Supabase SSR/browser/server clients using the official `@supabase/ssr` cookie-based Next.js pattern.
+- Added the Next.js 16 `src/proxy.ts` session-refresh layer; it safely leaves the public app available when Supabase environment variables are not configured.
+- Added a server-only admin client using `SUPABASE_SECRET_KEY`; it is never exposed to browser code.
+- Added AES-256-GCM token encryption and cryptographically secure OAuth state/PKCE S256 helpers.
+- Added a Supabase SQL migration for workspaces, workspace membership, RLS policies, safe social-account metadata, private encrypted-token storage, OAuth transactions and audit events.
+- Added setup instructions in `docs/SUPABASE_SETUP.md` and documented the required environment variables in `.env.example`.
+- No Supabase project has been connected and no migration has been executed against a live database. The next step is owner-side Supabase project setup, then authentication UI and provider-specific OAuth routes.
