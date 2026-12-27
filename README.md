@@ -95,12 +95,21 @@ Limitations:
 - No volatile platform character caps are hard-coded as guaranteed rules. The AI is instructed to treat length suggestions as editorial guidance and users must verify final limits in each platform's current composer or API documentation.
 - The optimizer creates drafts only; it does not publish or schedule posts. Human review remains required.
 
+### Stage 14 — QA & Human Approval Center
+- Approval workspace at `/approval-center`.
+- Validated editorial review endpoint at `POST /api/quality/review`, using the registered Quality Assurance specialist.
+- Content Studio and SEO Optimizer can hand drafts into the approval queue with selected platform destinations.
+- Includes draft queue, selected-draft inspection, deterministic checks for common unresolved placeholders and draft length, AI-assisted editorial assessment, reviewer notes, internal approve/request-changes decisions and a local decision history.
+- Draft decisions are internal workflow records only. An approved item is not published, scheduled, sent or distributed.
+- The current approval ledger is stored in the user's browser `localStorage` on that device/browser. It is not a shared team ledger, server database, secure compliance archive or cross-device sync. Clearing browser data can remove it.
+- AI QA is an editorial aid only. It cannot establish factual truth, legal compliance or current platform-policy compliance. Human verification remains required.
+
 ## Important product limitations
 
 Not yet implemented or verified:
 - No OAuth connection to social accounts, private analytics, inbox actions, scheduling or publishing.
 - Voiceover generation is implemented in Voice Studio. Speech-aligned subtitle timing, persistent asset storage and automatic handoff between media studios and Content Studio are not yet implemented.
-- No persistent workflow history, draft storage, approval ledger, team workspaces, subscriptions or billing.
+- No server-side persistent workflow history, draft storage or shared team approval ledger; Stage 14's current approval history is browser-local only. Team workspaces, subscriptions and billing are not implemented.
 - Research results are generated from public web search grounding; they are not a complete market database and do not expose private competitor or account data.
 - The application has not yet completed full local browser QA. GitHub Actions provides automated type checking and production-build validation.
 
