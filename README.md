@@ -248,3 +248,13 @@ No license has been added yet. All rights and reuse permissions remain reserved 
 - Workspace creation accepts only a name; owner identity is derived server-side and the database trigger assigns the owner membership.
 - The dashboard is responsive and includes clear setup guidance when Supabase is not configured.
 - Live listing/creation still requires a configured Supabase project and the SQL migration. No live database test has been performed.
+
+
+### Stage 21 — Workspace context and settings foundation
+- Added a global active-workspace selector. Its selected workspace ID is stored in browser local storage for convenience only; it is not an authorization token.
+- The selector is populated from the authenticated server-side workspace list and rejects stale or non-member selections on refresh.
+- Added workspace rename through `PATCH /api/workspaces`, restricted to verified owner/admin members. Supabase row-level security independently enforces the same role boundary.
+- Added reusable `requireWorkspaceAccess()` server guard for future workspace-scoped routes. It verifies the cookie session and membership and can enforce role allowlists.
+- Added a workspace isolation test plan in `docs/WORKSPACE_SECURITY_CHECKLIST.md`.
+- No invitation email/acceptance flow is claimed as implemented. Existing draft, approval, scheduler and analytics data are not yet partitioned by workspace.
+- Database-backed isolation tests remain pending because no Supabase project is currently configured and the migration has not been applied.
