@@ -6,6 +6,17 @@ import { useEffect, useMemo, useState } from "react";
 const platforms = ["Instagram", "Facebook", "YouTube", "TikTok", "LinkedIn", "X", "Pinterest", "Threads", "Snapchat"] as const;
 type Platform = typeof platforms[number];
 type QueueItem = { id: string; draft: string; platforms: Platform[]; scheduledAt: string; timezone: string; status: "scheduled" | "cancelled"; createdAt: string };
+function isQueueItem(value: unknown): value is QueueItem {
+  if (!value || typeof value !== "object") return false;
+  const item = value as Record<string, unknown>;
+  return typeof item.id === "string" && typeof item.draft === "string" &&
+    item.draft.trim().length >= 20 && Array.isArray(item.platforms) &&
+    item.platforms.length > 0 && item.platforms.every((p) => platforms.includes(p as Platform)) &&
+    typeof item.scheduledAt === "string" && Number.isFinite(Date.parse(item.scheduledAt)) &&
+    typeof item.timezone === "string" && typeof item.createdAt === "string" &&
+    Number.isFinite(Date.parse(item.createdAt)) &&
+    (item.status === "scheduled" || item.status === "cancelled");
+}
 
 const STORAGE_KEY = "sociaflow:publishing-queue:v1";
 
@@ -24,7 +35,13 @@ export default function SchedulerPage() {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed: unknown = JSON.parse(raw);
-        if (Array.isArray(parsed)) setItems(parsed as QueueItem[]);
+        if (Array.isArray(parsed)) {
+          const validItems = parsed.filter(isQueueItem);
+          setItems(validItems);
+          if (validItems.length !== parsed.length) setError("Some invalid saved queue entries were skipped. Export the remaining valid items as a backup.");
+        } else {
+          setError("Saved queue data was not a valid list and was not loaded.");
+        }
       }
       const incoming = sessionStorage.getItem("sociaflow:scheduler-draft");
       if (incoming) {
@@ -76,6 +93,41 @@ export default function SchedulerPage() {
     finally { setBusy(false); }
   }
 
+  function exportQueue() {
+    const blob = new Blob([JSON.stringify({ product: "SociaFlow AI", formatVersion: 1, exportedAt: new Date().toISOString(), items }, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = `sociaflow-queue-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    anchor.click();
+    URL.revokeObjectURL(url);
+    setMessage("Queue backup exported. Keep the JSON file somewhere safe.");
+  }
+
+  async function importQueue(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    setError(""); setMessage("");
+    try {
+      if (file.size > 2_000_000) throw new Error("Backup file is too large (maximum 2 MB).");
+      const parsed: unknown = JSON.parse(await file.text());
+      const rawItems = Array.isArray(parsed) ? parsed :
+        parsed && typeof parsed === "object" && Array.isArray((parsed as { items?: unknown }).items)
+          ? (parsed as { items: unknown[] }).items : null;
+      if (!rawItems) throw new Error("This file is not a SociaFlow queue backup.");
+      const validItems = rawItems.filter(isQueueItem);
+      if (validItems.length === 0) throw new Error("No valid queue entries were found in this backup.");
+      const existingIds = new Set(items.map((item) => item.id));
+      const uniqueItems = validItems.filter((item) => !existingIds.has(item.id));
+      setItems((current) => [...uniqueItems, ...current]);
+      setMessage(`Imported ${uniqueItems.length} item(s). ${validItems.length - uniqueItems.length} duplicate item(s) were skipped.`);
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Could not import this backup.");
+    } finally {
+      event.target.value = "";
+    }
+  }
+
   function cancel(id: string) {
     setItems((current) => current.map((item) => item.id === id ? { ...item, status: "cancelled" } : item));
     setMessage("Removed from the local schedule. No social post was sent.");
@@ -116,8 +168,12 @@ export default function SchedulerPage() {
         </section>
         <section className="studio-output">
           <div className="panel-heading"><div><span className="step-label">02 / QUEUE</span><h2>Upcoming schedule</h2></div><span className="draft-pill">{activeItems.length} queued</span></div>
+          <div className="platform-list" style={{marginBottom:16}}>
+            <button type="button" className="changes-button" onClick={exportQueue} disabled={items.length === 0}>Export backup ↓</button>
+            <label className="changes-button" style={{display:"inline-flex",alignItems:"center",cursor:"pointer"}}>Import backup ↑<input type="file" accept="application/json,.json" onChange={importQueue} hidden /></label>
+          </div>
           {activeItems.length === 0 ? <div className="studio-empty"><strong>No scheduled posts yet</strong><p>Send an approved draft here to begin planning your publishing calendar.</p><Link className="approval-link" href="/approval-center">Open Approval Center →</Link></div> : <div className="approval-list">{activeItems.map((item) => <article className="approval-item" key={item.id}><span className="approval-item-top"><strong>{item.platforms.join(" · ")}</strong><span className="approval-status status-pending">Local queue</span></span><small>{new Date(item.scheduledAt).toLocaleString()} ({item.timezone})</small><p className="task-meta">{item.draft.slice(0,240)}{item.draft.length > 240 ? "…" : ""}</p><button type="button" className="changes-button" onClick={() => cancel(item.id)}>Cancel local schedule</button></article>)}</div>}
-          <p className="draft-status">Queue data is stored in localStorage on this browser only. It is not synchronized across devices and is not a durable server-side job queue.</p>
+          <p className="draft-status">Queue data is stored in localStorage on this browser only. Export a JSON backup before clearing browser data or moving devices. Imports validate entries and skip duplicate IDs. This is not a durable server-side job queue.</p>
         </section>
       </div>
     </main>
