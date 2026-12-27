@@ -54,3 +54,16 @@
 .workspace-rename input{width:100%}
 .workspace-rename button{justify-self:start;border:1px solid #8f83df66;border-radius:8px;padding:9px 12px;background:#a99cff18;color:#dedaff;font-size:10px;font-weight:700;cursor:pointer}
 .workspace-rename button:disabled{opacity:.5;cursor:not-allowed}
+
+.team-panel{margin-top:14px}
+.team-panel>p{color:#929eb4;font-size:11px;line-height:1.65;margin:8px 0 14px}
+.team-member-list{display:grid;gap:8px}
+.team-member-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border:1px solid #303a50;border-radius:10px;background:#0c1220}
+.team-member-identity{display:grid;gap:4px;min-width:0}
+.team-member-identity strong{color:#e4e9f5;font-size:11px;overflow-wrap:anywhere}
+.team-member-identity small{color:#8592aa;font-size:9px;text-transform:capitalize}
+.team-member-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap;justify-content:flex-end}
+.team-member-actions select{max-width:112px;border:1px solid #39445c;border-radius:7px;background:#171e2d;color:#e5e9f4;padding:7px;font-size:10px}
+.team-remove{border:1px solid #a9586866;border-radius:7px;background:#a9586814;color:#ffb7c1;padding:7px 9px;font-size:9px;font-weight:700;cursor:pointer}
+.team-remove:disabled{opacity:.5;cursor:not-allowed}
+@media(max-width:520px){.team-member-row{align-items:flex-start;flex-direction:column}.team-member-actions{justify-content:flex-start}}
