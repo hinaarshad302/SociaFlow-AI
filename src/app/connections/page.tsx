@@ -6,7 +6,7 @@ export default function ConnectionsPage() {
  return <main className="connections-shell">
   <header className="topbar">
    <Link className="brand" href="/"><span className="brand-mark">S</span><span>SociaFlow <b>AI</b></span></Link>
-   <nav className="studio-nav"><Link href="/">Command Center</Link><Link href="/content">Content Studio</Link><Link href="/approval-center">Approval Center</Link><Link href="/login">Sign in</Link><span className="studio-nav-active">Connections</span></nav>
+   <nav className="studio-nav"><Link href="/">Command Center</Link><Link href="/content">Content Studio</Link><Link href="/approval-center">Approval Center</Link><Link href="/login">Sign in</Link><Link href="/workspaces">Workspaces</Link><span className="studio-nav-active">Connections</span></nav>
   </header>
   <section className="connections-hero"><span className="eyebrow">STAGE 15 / OFFICIAL PLATFORM INTEGRATIONS</span><h1>Connect your <span>social accounts.</span></h1><p>Manage official platform integrations from one secure workspace. Each connection will use the platform's own authorization screen and the permissions you approve.</p></section>
   <div className="connections-security"><strong>Security first — OAuth is not active yet.</strong><p>This workspace currently documents provider requirements only. No social account is connected, no token is stored, and no publishing action is available. Secure server-side token storage must be configured before OAuth callbacks can safely save credentials.</p></div>
