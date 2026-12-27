@@ -79,7 +79,13 @@ export default function ContentStudioPage() {
     }
   }
 
-  function reviewInCompliance() {\n    sessionStorage.setItem("sociaflow:compliance-draft", draft);\n    sessionStorage.setItem("sociaflow:compliance-platforms", JSON.stringify(selectedPlatforms));\n    window.location.href = "/compliance?from=content";\n  }\n\n  async function copyDraft() {
+  function reviewInCompliance() {
+    sessionStorage.setItem("sociaflow:compliance-draft", draft);
+    sessionStorage.setItem("sociaflow:compliance-platforms", JSON.stringify(selectedPlatforms));
+    window.location.href = "/compliance?from=content";
+  }
+
+  async function copyDraft() {
     try {
       await navigator.clipboard.writeText(draft);
       setCopied(true);
