@@ -1,16 +1,38 @@
 export type AgentId =
   | "strategy"
   | "research"
+  | "competitor-analysis"
+  | "audience-insights"
+  | "brand-voice"
   | "content-writer"
   | "caption"
-  | "quality";
+  | "video-script"
+  | "image-creative"
+  | "video-creative"
+  | "seo"
+  | "content-repurposing"
+  | "campaign-manager"
+  | "publishing-planner"
+  | "community-manager"
+  | "analytics"
+  | "automation"
+  | "reporting"
+  | "quality"
+  | "compliance";
+
+export type AgentStatus =
+  | "planned"
+  | "in_progress"
+  | "waiting_approval"
+  | "completed"
+  | "failed";
 
 export type AgentTask = {
   id: string;
   agentId: AgentId;
   title: string;
   instructions: string;
-  status: "planned" | "in_progress" | "waiting_approval" | "completed" | "failed";
+  status: AgentStatus;
   result?: string;
 };
 
