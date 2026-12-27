@@ -1,6 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { claimDueScheduledJobs, finishScheduledJob, isDurableQueueConfigured } from "@/lib/persistence/upstash-queue";
 
 export const runtime = "nodejs";
@@ -31,7 +31,12 @@ async function processDueJobs(request: Request) {
     return response({ error: "Unable to claim due publishing jobs." }, 503);
   }
 
-  const db = await createClient();
+  let db;
+  try {
+    db = createAdminClient();
+  } catch {
+    return response({ error: "Worker database access is not configured." }, 503);
+  }
   const results: Array<{ jobId: string; status: string; detail: string }> = [];
 
   for (const job of jobs) {
