@@ -79,7 +79,7 @@ export default function ContentStudioPage() {
     }
   }
 
-  async function copyDraft() {
+  function reviewInCompliance() {\n    sessionStorage.setItem("sociaflow:compliance-draft", draft);\n    sessionStorage.setItem("sociaflow:compliance-platforms", JSON.stringify(selectedPlatforms));\n    window.location.href = "/compliance?from=content";\n  }\n\n  async function copyDraft() {
     try {
       await navigator.clipboard.writeText(draft);
       setCopied(true);
@@ -124,7 +124,7 @@ export default function ContentStudioPage() {
 
         <section className="studio-output">
           <div className="panel-heading"><div><span className="step-label">02 / CONTENT WORKSPACE</span><h2>Your creative draft</h2></div><span className="draft-pill">Editable draft</span></div>
-          {loading ? <div className="studio-empty"><div className="loader" /><strong>Your specialists are creating the package</strong><p>Selected agents will prepare content and review their outputs.</p></div> : draft ? <><div className="draft-toolbar"><span>{result?.stages.filter((stage) => stage.status === "completed").length ?? 0} successful agent outputs</span><button type="button" className="secondary-button" onClick={copyDraft}>{copied ? "Copied" : "Copy draft"}</button></div><textarea className="draft-editor" aria-label="Editable generated content draft" value={draft} onChange={(event) => setDraft(event.target.value)} rows={27} /><div className="draft-status">Your edits are held in this browser session. Persistent saving and version history are planned for a later stage.</div></> : <div className="studio-empty"><span className="empty-icon">✦</span><strong>Your content workspace is ready</strong><p>Enter a creative brief and choose your platforms. Your editable AI-generated package will appear here.</p></div>}
+          {loading ? <div className="studio-empty"><div className="loader" /><strong>Your specialists are creating the package</strong><p>Selected agents will prepare content and review their outputs.</p></div> : draft ? <><div className="draft-toolbar"><span>{result?.stages.filter((stage) => stage.status === "completed").length ?? 0} successful agent outputs</span><div className="draft-actions"><button type="button" className="secondary-button" onClick={reviewInCompliance}>Review in Compliance →</button><button type="button" className="secondary-button" onClick={copyDraft}>{copied ? "Copied" : "Copy draft"}</button></div></div><textarea className="draft-editor" aria-label="Editable generated content draft" value={draft} onChange={(event) => setDraft(event.target.value)} rows={27} /><div className="draft-status">Your edits are held in this browser session. Persistent saving and version history are planned for a later stage.</div></> : <div className="studio-empty"><span className="empty-icon">✦</span><strong>Your content workspace is ready</strong><p>Enter a creative brief and choose your platforms. Your editable AI-generated package will appear here.</p></div>}
           {error && <div className="error-panel" role="alert">{error}</div>}
           {result && <div className="result-notice"><strong>Workflow: {result.status}</strong><br />{result.notice}</div>}
         </section>
