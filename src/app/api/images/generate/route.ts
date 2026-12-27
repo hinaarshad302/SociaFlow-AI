@@ -29,7 +29,7 @@ export async function POST(request: Request) {
 
   try {
     const google = getGoogleProvider();
-    const modelId = process.env.GEMINI_IMAGE_MODEL || "gemini-3.1-flash-image";
+    const modelId = process.env.GEMINI_IMAGE_MODEL || "gemini-3.1-flash-image-preview";
     const result = await generateImage({
       model: google.image(modelId),
       prompt: parsed.data.prompt,
