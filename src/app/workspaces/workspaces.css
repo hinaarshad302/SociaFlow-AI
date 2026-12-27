@@ -55,7 +55,7 @@
 .workspace-rename button{justify-self:start;border:1px solid #8f83df66;border-radius:8px;padding:9px 12px;background:#a99cff18;color:#dedaff;font-size:10px;font-weight:700;cursor:pointer}
 .workspace-rename button:disabled{opacity:.5;cursor:not-allowed}
 
-.team-panel{margin-top:14px}
+.team-panel{margin-top:14px;grid-column:1/-1}
 .team-panel>p{color:#929eb4;font-size:11px;line-height:1.65;margin:8px 0 14px}
 .team-member-list{display:grid;gap:8px}
 .team-member-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border:1px solid #303a50;border-radius:10px;background:#0c1220}
