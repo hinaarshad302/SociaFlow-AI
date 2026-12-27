@@ -42,14 +42,14 @@ export async function GET(request: Request) {
       return Response.json({ status, error: "Google could not complete this video. Review the prompt, model access and provider limits before retrying." }, { headers: { "Cache-Control": "no-store" } });
     }
 
-    const contents = Array.isArray(data.steps)
-      ? data.steps.flatMap((step: { type?: string; content?: unknown[] }) =>
-          step.type === "model_output" && Array.isArray(step.content) ? step.content : []
-        )
+    type VideoOutputPart = { type?: string; data?: string; mime_type?: string; uri?: string };
+    const steps = Array.isArray(data.steps)
+      ? data.steps as Array<{ type?: string; content?: VideoOutputPart[] }>
       : [];
-    const videoPart = contents.find((part: { type?: string }) => part.type === "video") as
-      | { data?: string; mime_type?: string; uri?: string }
-      | undefined;
+    const contents: VideoOutputPart[] = steps.flatMap((step) =>
+      step.type === "model_output" && Array.isArray(step.content) ? step.content : []
+    );
+    const videoPart = contents.find((part) => part.type === "video");
 
     if (status === "completed" && videoPart?.data) {
       return Response.json({
