@@ -7,6 +7,8 @@ type WorkflowResult = {
   status: string;
   approvalRequired: boolean;
   publishingEnabled: boolean;
+  planningMode: "gemini" | "rules";
+  selectedAgents: Array<{ agentId: string; reason: string }>;
   stages: Array<{ agentId: string; status: string; output: string }>;
   notice: string;
 };
@@ -172,6 +174,11 @@ export default function HomePage() {
             <span className="complete-pill">✓ Draft ready</span>
           </div>
           <div className="result-notice">{result.notice}</div>
+          <div className="result-notice">
+            <strong>Planning mode:</strong> {result.planningMode === "gemini" ? "Gemini AI selected the specialist team" : "Rule-based fallback selected the specialist team"}
+            <br />
+            <strong>Selected agents ({result.selectedAgents.length}):</strong> {result.selectedAgents.map((agent) => agent.agentId.replaceAll("-", " ")).join(", ")}
+          </div>
           <div className="result-grid">
             {result.stages.map((stage) => (
               <article className="result-card" key={stage.agentId}>
