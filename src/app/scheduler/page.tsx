@@ -116,10 +116,14 @@ export default function SchedulerPage() {
     try {
       if (file.size > 2_000_000) throw new Error("Backup file is too large (maximum 2 MB).");
       const parsed: unknown = JSON.parse(await file.text());
-      const rawItems = Array.isArray(parsed) ? parsed :
-        parsed && typeof parsed === "object" && Array.isArray((parsed as { items?: unknown }).items)
-          ? (parsed as { items: unknown[] }).items : null;
-      if (!rawItems) throw new Error("This file is not a SociaFlow queue backup.");
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+        throw new Error("This file is not a supported SociaFlow queue backup.");
+      }
+      const backup = parsed as { product?: unknown; formatVersion?: unknown; items?: unknown };
+      if (backup.product !== "SociaFlow AI") throw new Error("This backup was not exported by SociaFlow AI.");
+      if (backup.formatVersion !== 1) throw new Error("This backup version is not supported. Export a fresh backup from the current Scheduler.");
+      const rawItems = Array.isArray(backup.items) ? backup.items : null;
+      if (!rawItems) throw new Error("The backup does not contain a valid queue list.");
       if (rawItems.length > 1000) throw new Error("Backup contains too many entries (maximum 1,000).");
       const validItems = rawItems.filter(isQueueItem);
       if (validItems.length === 0) throw new Error("No valid queue entries were found in this backup.");
