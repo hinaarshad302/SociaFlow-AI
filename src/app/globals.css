@@ -142,3 +142,12 @@ footer { display: flex; justify-content: space-between; gap: 12px; color: #69758
 .research-report { color: #c4cde0; font-size: 12px; line-height: 1.85; white-space: pre-wrap; overflow-wrap: anywhere; }
 .research-output .policy-source a { display: block; overflow-wrap: anywhere; line-height: 1.5; }
 @media (max-width: 900px) { .research-layout { grid-template-columns: 1fr; } }
+
+/* Image Studio */
+.image-studio-layout { align-items: stretch; }
+.image-preview-panel { min-width: 0; }
+.generated-image-wrap { width: 100%; overflow: hidden; border: 1px solid var(--border); border-radius: 12px; background: #080b13; }
+.generated-image-wrap img { display: block; width: 100%; height: auto; object-fit: contain; }
+.download-image-button { display: inline-flex; margin: 12px 0 16px; border: 1px solid #9b8cff66; border-radius: 9px; padding: 10px 14px; background: #9b8cff18; color: #d4ceff; text-decoration: none; font-size: 12px; font-weight: 700; }
+.download-image-button:hover { background: #9b8cff2b; }
+@media (max-width: 900px) { .image-studio-layout { grid-template-columns: 1fr; } }
