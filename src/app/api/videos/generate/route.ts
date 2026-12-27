@@ -40,13 +40,13 @@ export async function POST(request: Request) {
       body: JSON.stringify({
         model: process.env.GEMINI_VIDEO_MODEL || "gemini-omni-1.2-flash",
         input: [{ type: "text", text: parsed.data.prompt }],
-        response_format: {
+        response_format: [{
           type: "video",
           delivery: "inline",
           duration: parsed.data.duration,
           resolution: parsed.data.resolution,
           aspect_ratio: parsed.data.aspectRatio,
-        },
+        }],
         generation_config: { video_config: { task: "text_to_video" } },
         background: true,
         store: true,
