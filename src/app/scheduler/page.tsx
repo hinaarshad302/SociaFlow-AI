@@ -74,6 +74,8 @@ export default function SchedulerPage() {
   useEffect(() => {
     if (!loaded || loadingWorkspaces || !activeWorkspaceId) return;
     let cancelled = false;
+    setDurableMode(false);
+    setItems([]);
     fetch(`/api/publishing/jobs?workspaceId=${encodeURIComponent(activeWorkspaceId)}`, { cache: "no-store" })
       .then(async (response) => { const data = await response.json(); if (!response.ok) throw new Error(data.error || "Durable queue unavailable."); return data; })
       .then((data: { jobs?: QueueItem[] }) => { if (cancelled || !Array.isArray(data.jobs)) return; setItems(data.jobs); setDurableMode(true); setMessage("Loaded schedules from the selected workspace durable queue."); })
@@ -219,7 +221,7 @@ export default function SchedulerPage() {
             <button type="button" className="changes-button" onClick={exportQueue} disabled={items.length === 0}>Export backup ↓</button>
             <label className="changes-button" style={{display:"inline-flex",alignItems:"center",cursor:"pointer"}}>Import backup ↑<input type="file" accept="application/json,.json" onChange={importQueue} hidden /></label>
           </div>
-          {activeItems.length === 0 ? <div className="studio-empty"><strong>No scheduled posts yet</strong><p>Send an approved draft here to begin planning your publishing calendar.</p><Link className="approval-link" href="/approval-center">Open Approval Center →</Link></div> : <div className="approval-list">{activeItems.map((item) => <article className="approval-item" key={item.id}><span className="approval-item-top"><strong>{item.platforms.join(" · ")}</strong><span className="approval-status status-pending">Local queue</span></span><small>{new Date(item.scheduledAt).toLocaleString()} ({item.timezone})</small><p className="task-meta">{item.draft.slice(0,240)}{item.draft.length > 240 ? "…" : ""}</p><button type="button" className="changes-button" onClick={() => void cancel(item.id)}>Cancel local schedule</button></article>)}</div>}
+          {activeItems.length === 0 ? <div className="studio-empty"><strong>No scheduled posts yet</strong><p>Send an approved draft here to begin planning your publishing calendar.</p><Link className="approval-link" href="/approval-center">Open Approval Center →</Link></div> : <div className="approval-list">{activeItems.map((item) => <article className="approval-item" key={item.id}><span className="approval-item-top"><strong>{item.platforms.join(" · ")}</strong><span className="approval-status status-pending">{durableMode ? "Durable queue" : "Local queue"}</span></span><small>{new Date(item.scheduledAt).toLocaleString()} ({item.timezone})</small><p className="task-meta">{item.draft.slice(0,240)}{item.draft.length > 240 ? "…" : ""}</p><button type="button" className="changes-button" onClick={() => void cancel(item.id)}>{durableMode ? "Cancel durable schedule" : "Cancel local schedule"}</button></article>)}</div>}
           <p className="draft-status">{durableMode ? "Schedules are loaded from the selected workspace Upstash queue. Cancellation updates the server queue. No background worker or social publishing is active yet." : "Local planning data is stored in this browser only. Export a JSON backup before clearing browser data or moving devices. To create a durable schedule, open an approved workspace draft from Approval Center and configure Supabase plus Upstash."}</p>
         </section>
       </div>
