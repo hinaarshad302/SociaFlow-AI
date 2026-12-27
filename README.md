@@ -180,3 +180,11 @@ Never commit `.env.local`, API keys, OAuth tokens or private credentials.
 ## License
 
 No license has been added yet. All rights and reuse permissions remain reserved by the repository owner until a license is selected.
+
+### Stage 15 — Official social account integration foundation
+- Added a read-only Connections workspace at `/connections` covering Instagram, Facebook, YouTube, LinkedIn, TikTok, X, Pinterest, Threads and Snapchat.
+- Added a typed provider registry and a provider requirements/security plan in `docs/PLATFORM_INTEGRATIONS.md`.
+- Provider notes are based on official developer documentation and highlight product access, scopes, app review and audit requirements.
+- OAuth connect actions are intentionally disabled. The repository has no database, authenticated workspace ownership or encrypted token vault yet; enabling callbacks before those controls exist would put user credentials at risk.
+- No social account is connected and no provider token is stored. This stage is an integration foundation, not a completed OAuth integration.
+- Next: choose and provision persistent storage, add authenticated workspace ownership and token encryption, then implement one provider OAuth flow at a time.
