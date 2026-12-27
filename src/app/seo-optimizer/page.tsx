@@ -71,7 +71,7 @@ export default function SeoOptimizerPage() {
         <Link className="brand" href="/"><span className="brand-mark">S</span><span>SociaFlow <b>AI</b></span></Link>
         <nav className="studio-nav">
           <Link href="/">Command Center</Link><Link href="/content">Content Studio</Link><Link href="/research">Research</Link>
-          <span className="studio-nav-active">SEO Optimizer</span><Link href="/image-studio">Image Studio</Link><Link href="/video-studio">Video Studio</Link><Link href="/voice-studio">Voice Studio</Link><Link href="/compliance">Compliance</Link>
+          <span className="studio-nav-active">SEO Optimizer</span><Link href="/image-studio">Image Studio</Link><Link href="/video-studio">Video Studio</Link><Link href="/voice-studio">Voice Studio</Link><Link href="/compliance">Compliance</Link><Link href="/approval-center">Approval Center</Link>
         </nav>
       </header>
 
@@ -106,7 +106,7 @@ export default function SeoOptimizerPage() {
         <section className="studio-output seo-output">
           <div className="panel-heading"><div><span className="step-label">02 / OPTIMIZED CONTENT</span><h2>Platform-ready drafts</h2></div><span className="draft-pill">Human review</span></div>
           {loading ? <div className="studio-empty"><div className="loader" /><strong>Adapting your content</strong><p>Each platform receives its own structure, keywords and call to action. Unsupported facts are not added intentionally.</p></div> : result ? <>
-            <div className="draft-toolbar"><span>{result.platforms.length} platform versions · {new Date(result.generatedAt).toLocaleString()}</span><button type="button" className="secondary-button" onClick={copyReport}>{copied ? "Copied" : "Copy all drafts"}</button></div>
+            <div className="draft-toolbar"><span>{result.platforms.length} platform versions · {new Date(result.generatedAt).toLocaleString()}</span><div className="draft-actions"><button type="button" className="secondary-button" onClick={sendToApproval}>Send to Approval →</button><button type="button" className="secondary-button" onClick={copyReport}>{copied ? "Copied" : "Copy all drafts"}</button></div></div>
             <article className="seo-report">{result.report}</article>
             <div className="result-notice">{result.notice}</div>
           </> : <div className="studio-empty"><span className="empty-icon">⌕</span><strong>Your optimization workspace is ready</strong><p>Paste a draft, choose platforms and generate distinct versions designed for each network.</p></div>}
