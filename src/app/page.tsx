@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { getAgentDirectory } from "@/agents/registry";
 
 type WorkflowResult = {
@@ -75,7 +76,7 @@ export default function HomePage() {
           <span className="brand-mark">S</span>
           <span>SociaFlow <b>AI</b></span>
         </a>
-        <span className="topbar-status"><i /> AI workspace</span>
+        <nav className="studio-nav"><Link href="/content">Content Studio</Link><span className="topbar-status"><i /> AI workspace</span></nav>
       </header>
 
       <section className="hero">
