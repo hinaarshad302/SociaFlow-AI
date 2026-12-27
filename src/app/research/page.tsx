@@ -65,11 +65,12 @@ export default function ResearchPage() {
         <Link className="brand" href="/"><span className="brand-mark">S</span><span>SociaFlow <b>AI</b></span></Link>
         <nav className="studio-nav">
           <Link href="/">Command Center</Link>
-          <Link href="/content">Content Studio</Link>\n          <Link href="/seo-optimizer">SEO Optimizer</Link>
+          <Link href="/content">Content Studio</Link>
+          <Link href="/seo-optimizer">SEO Optimizer</Link>
           <Link href="/image-studio">Image Studio</Link>
           <Link href="/video-studio">Video Studio</Link>
-          <Link href="/voice-studio">Voice Studio</Link><Link href="/compliance">Compliance</Link>
-          <span className="studio-nav-active">Research</span>
+          <Link href="/voice-studio">Voice Studio</Link><Link href="/compliance">Compliance</Link><Link href="/approval-center">Approval Center</Link>
+          <span className="studio-nav-active">Research</span><Link href="/approval-center">Approval Center</Link>
         </nav>
       </header>
 
