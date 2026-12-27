@@ -179,3 +179,46 @@ footer { display: flex; justify-content: space-between; gap: 12px; color: #69758
 .active-workspace-bar select{max-width:min(420px,60vw);border:1px solid #39445c;border-radius:8px;background:#171e2d;color:#e5e9f4;padding:7px 10px;font-size:11px;letter-spacing:0}
 .active-workspace-bar a{color:#9edfeb;text-decoration:none;font-size:10px;letter-spacing:0}
 @media(max-width:480px){.active-workspace-bar{flex-wrap:wrap}.active-workspace-bar select{max-width:72vw}}
+
+/* Publishing Monitor */
+.monitor-shell{width:min(1180px,calc(100% - 48px));margin:0 auto;padding-bottom:48px}
+.monitor-header{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;padding:52px 0 28px;border-bottom:1px solid var(--border)}
+.monitor-eyebrow{color:var(--purple);font-size:10px;font-weight:700;letter-spacing:1.8px}
+.monitor-header h1{font:800 clamp(30px,4vw,44px)/1.15 Manrope,sans-serif;letter-spacing:-1.5px;margin:12px 0}
+.monitor-header p,.monitor-toolbar p{color:var(--muted);font-size:12px;line-height:1.6;margin:0}
+.monitor-header nav{display:flex;gap:16px;flex-wrap:wrap}
+.monitor-header nav a{color:#b9afff;text-decoration:none;font-size:11px}
+.monitor-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:22px 0}
+.monitor-stats article,.monitor-panel{border:1px solid var(--border);border-radius:14px;background:linear-gradient(145deg,rgba(20,27,43,.96),rgba(13,18,30,.96));padding:18px}
+.monitor-stats small{display:block;color:var(--muted);font-size:10px}
+.monitor-stats strong{display:block;font:800 26px Manrope,sans-serif;margin-top:8px}
+.monitor-toolbar{display:flex;justify-content:space-between;align-items:center;gap:14px}
+.monitor-toolbar h2{font:700 18px Manrope,sans-serif;margin:0 0 6px}
+.monitor-toolbar button,.monitor-job-actions button{border:1px solid #9b8cff66;border-radius:8px;background:#9b8cff18;color:#d4ceff;padding:9px 12px;font-size:11px}
+.monitor-toolbar button:disabled,.monitor-job-actions button:disabled{opacity:.5;cursor:wait}
+.monitor-filters{display:flex;gap:7px;flex-wrap:wrap;margin:20px 0}
+.monitor-filters button{border:1px solid var(--border);border-radius:20px;background:#0b111e;color:#aab4c8;padding:7px 10px;font-size:10px;text-transform:capitalize}
+.monitor-filters button.active{border-color:#9b8cff88;background:#9b8cff19;color:#d1caff}
+.monitor-job-list{display:grid;gap:10px}
+.monitor-job{border:1px solid var(--border);border-radius:11px;background:#0a101c;padding:15px}
+.monitor-job-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.monitor-job-top strong{display:block;font-size:12px}
+.monitor-job-top small{display:block;color:#8390a7;font-size:10px;margin-top:5px}
+.monitor-status{border-radius:20px;padding:6px 9px;font-size:9px;text-transform:capitalize;white-space:nowrap;background:#6aaaff18;color:#9bc8ff;border:1px solid #6aaaff44}
+.status-failed{background:#ff77771a;color:#ffaaaa;border-color:#ff777744}
+.status-awaiting_publisher{background:#d9b45a18;color:#f0c875;border-color:#d9b45a44}
+.status-processing{background:#9b8cff18;color:#c5baff;border-color:#9b8cff44}
+.status-cancelled{opacity:.65}
+.monitor-draft{color:#c4cde0;font-size:11px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;margin:13px 0}
+.monitor-job-meta{display:flex;gap:14px;flex-wrap:wrap;color:#8390a7;font-size:10px}
+.monitor-job-error{color:#ffaaaa;background:#ff777710;border-radius:8px;padding:10px;font-size:10px;line-height:1.5;overflow-wrap:anywhere}
+.monitor-job-actions{display:flex;align-items:center;gap:12px;margin-top:12px}
+.monitor-job-actions .danger{border-color:#ff777755;background:#ff777711;color:#ffaaaa}
+.monitor-job-actions small{color:#f0c875;font-size:10px}
+.monitor-empty,.monitor-message{color:var(--muted);font-size:12px;padding:22px;text-align:center}
+.monitor-error,.monitor-notice{margin:16px 0;padding:12px;border-radius:9px;font-size:11px}
+.monitor-error{border:1px solid #ff777755;background:#ff777711;color:#ffaaaa}
+.monitor-notice{border:1px solid #65d6a533;background:#65d6a510;color:#8de3b9}
+.monitor-footnote{color:#7f8ba2;font-size:10px;line-height:1.7;margin-top:18px}
+@media(max-width:760px){.monitor-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.monitor-header{align-items:flex-start;flex-direction:column}}
+@media(max-width:540px){.monitor-shell{width:min(100% - 28px,1180px)}.monitor-stats{grid-template-columns:1fr 1fr}.monitor-panel{padding:14px}.monitor-job-top{flex-direction:column}}
