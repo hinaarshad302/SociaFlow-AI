@@ -131,3 +131,4 @@ footer { display: flex; justify-content: space-between; gap: 12px; color: #69758
 .policy-source a:hover { text-decoration: underline; }
 @media (max-width: 900px) { .compliance-layout { grid-template-columns: 1fr; } }
 @media (max-width: 540px) { .compliance-layout .studio-output { padding: 18px; } }
+\n.draft-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }\n@media (max-width: 540px) { .draft-actions { justify-content: flex-start; } }\n
