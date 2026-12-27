@@ -208,3 +208,12 @@ No license has been added yet. All rights and reuse permissions remain reserved 
 - The API endpoint validates a schedule request but does not persist a server job, call a social API or publish content. Client-provided approval status is not a secure authorization boundary; production must verify approval server-side.
 - No social platform OAuth credentials or publishing integrations are active. External publishing remains disabled pending durable storage, authenticated users, official platform permissions and worker infrastructure.
 - Scheduler queue backup can be exported as versioned JSON and imported only when the product marker and format version are supported. Import includes structural validation, invalid-entry skipping, duplicate-ID protection, a 2 MB file cap and a 1,000-entry queue cap. Backups remain user-managed files; localStorage is still device/browser-specific.
+
+
+### Stage 17 — CSV analytics workspace
+- Added an Analytics workspace at `/analytics` and linked it from the Command Center.
+- Imports user-supplied CSV files in the browser; required columns are platform, date, post, impressions, reach, likes, comments, shares and clicks.
+- Calculates totals, engagement rate and per-platform breakdown from imported rows only.
+- Validates required headers, dates and file size; no fabricated demo metrics are presented as real account data.
+- CSV parsing stays in the browser and is not uploaded to the application server.
+- This is an import/reporting foundation, not a live social account analytics integration. Platform exports may use different column names and need to be mapped to the required template.
