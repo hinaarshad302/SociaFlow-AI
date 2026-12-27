@@ -171,9 +171,9 @@ export default function HomePage() {
         <section className="result-panel">
           <div className="panel-heading">
             <div><span className="step-label">WORKFLOW / COMPLETE</span><h2>Your AI team’s output</h2></div>
-            <span className="complete-pill">✓ Draft ready</span>
+            <span className={result.status === "completed" ? "complete-pill" : "workflow-status"}>{result.status === "completed" ? "✓ All agents completed" : result.status === "partial" ? "⚠ Partially completed" : "✕ Workflow failed"}</span>
           </div>
-          <div className="result-notice">{result.notice}</div>
+          <div className="result-notice"><strong>Execution summary:</strong> {result.summary.completed} completed · {result.summary.failed} failed · {result.summary.total} selected for execution<br />{result.notice}</div>
           <div className="result-notice">
             <strong>Planning mode:</strong> {result.planningMode === "gemini" ? "Gemini AI selected the specialist team" : "Rule-based fallback selected the specialist team"}
             <br />
