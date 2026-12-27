@@ -11,7 +11,9 @@ export type DurableScheduledJob = {
   scheduledAt: string;
   timezone: string;
   approvalRecordId: string;
-  status: "scheduled" | "cancelled";
+  status: "scheduled" | "cancelled" | "processing" | "awaiting_publisher" | "failed";
+  claimedAt?: string;
+  lastError?: string;
   createdAt: string;
 };
 
@@ -74,4 +76,59 @@ export async function listScheduledJobs(workspaceId: string, limit = 100): Promi
   const ids = await redis.zrange<string[]>(QUEUE_KEY, 0, safeLimit - 1);
   const jobs = await Promise.all(ids.map((id) => redis.get<DurableScheduledJob>(JOB_PREFIX + id)));
   return jobs.filter((job): job is DurableScheduledJob => Boolean(job && job.workspaceId === workspaceId && job.status === "scheduled"));
+}
+
+
+const CLAIM_DUE_SCRIPT = `
+local ids = redis.call("ZRANGEBYSCORE", KEYS[1], "-inf", ARGV[1], "LIMIT", 0, ARGV[2])
+local claimed = {}
+for _, id in ipairs(ids) do
+  local key = ARGV[3] .. id
+  local raw = redis.call("GET", key)
+  if raw then
+    local job = cjson.decode(raw)
+    if job.status == "scheduled" then
+      job.status = "processing"
+      job.claimedAt = ARGV[4]
+      redis.call("SET", key, cjson.encode(job))
+      redis.call("ZREM", KEYS[1], id)
+      table.insert(claimed, id)
+    else
+      redis.call("ZREM", KEYS[1], id)
+    end
+  else
+    redis.call("ZREM", KEYS[1], id)
+  end
+end
+return claimed
+`;
+
+export async function claimDueScheduledJobs(limit = 10): Promise<DurableScheduledJob[]> {
+  const safeLimit = Math.max(1, Math.min(50, Math.floor(limit)));
+  const redis = getRedis();
+  const ids = await redis.eval<string[]>(
+    CLAIM_DUE_SCRIPT,
+    [QUEUE_KEY],
+    [String(Date.now()), String(safeLimit), JOB_PREFIX, new Date().toISOString()],
+  );
+  const jobs = await Promise.all((ids || []).map((id) => redis.get<DurableScheduledJob>(JOB_PREFIX + id)));
+  return jobs.filter((job): job is DurableScheduledJob => Boolean(job && job.status === "processing"));
+}
+
+export async function finishScheduledJob(
+  jobId: string,
+  status: "awaiting_publisher" | "failed",
+  lastError?: string,
+): Promise<boolean> {
+  const redis = getRedis();
+  const key = JOB_PREFIX + jobId;
+  const job = await redis.get<DurableScheduledJob>(key);
+  if (!job || job.status !== "processing") return false;
+  const updated: DurableScheduledJob = {
+    ...job,
+    status,
+    ...(lastError ? { lastError: lastError.slice(0, 500) } : {}),
+  };
+  await redis.set(key, updated);
+  return true;
 }
