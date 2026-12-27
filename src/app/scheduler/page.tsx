@@ -2,10 +2,12 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
+import { useWorkspace } from "@/components/workspace-context";
 
 const platforms = ["Instagram", "Facebook", "YouTube", "TikTok", "LinkedIn", "X", "Pinterest", "Threads", "Snapchat"] as const;
 type Platform = typeof platforms[number];
 type QueueItem = { id: string; draft: string; platforms: Platform[]; scheduledAt: string; timezone: string; status: "scheduled" | "cancelled"; createdAt: string };
+type SchedulerDraft = { draft?: string; platforms?: string[]; approvalRecordId?: string };
 function isQueueItem(value: unknown): value is QueueItem {
   if (!value || typeof value !== "object") return false;
   const item = value as Record<string, unknown>;
@@ -21,7 +23,10 @@ function isQueueItem(value: unknown): value is QueueItem {
 const STORAGE_KEY = "sociaflow:publishing-queue:v1";
 
 export default function SchedulerPage() {
+  const { activeWorkspaceId, loadingWorkspaces } = useWorkspace();
   const [draft, setDraft] = useState("");
+  const [approvalRecordId, setApprovalRecordId] = useState("");
+  const [durableMode, setDurableMode] = useState(false);
   const [selected, setSelected] = useState<Platform[]>(["Instagram"]);
   const [scheduledAt, setScheduledAt] = useState("");
   const [items, setItems] = useState<QueueItem[]>([]);
@@ -45,8 +50,9 @@ export default function SchedulerPage() {
       }
       const incoming = sessionStorage.getItem("sociaflow:scheduler-draft");
       if (incoming) {
-        const parsed = JSON.parse(incoming) as { draft?: string; platforms?: string[] };
+        const parsed = JSON.parse(incoming) as SchedulerDraft;
         if (typeof parsed.draft === "string") setDraft(parsed.draft);
+        if (typeof parsed.approvalRecordId === "string") setApprovalRecordId(parsed.approvalRecordId);
         if (Array.isArray(parsed.platforms)) {
           const valid = parsed.platforms.filter((p): p is Platform => platforms.includes(p as Platform));
           if (valid.length) setSelected(valid);
@@ -58,12 +64,22 @@ export default function SchedulerPage() {
   }, []);
 
   useEffect(() => {
-    if (!loaded) return;
+    if (!loaded || durableMode) return;
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(items)); }
     catch { setError("Browser storage is full or unavailable. Export important content before leaving."); }
-  }, [items, loaded]);
+  }, [items, loaded, durableMode]);
 
   const activeItems = useMemo(() => items.filter((item) => item.status === "scheduled").sort((a,b) => a.scheduledAt.localeCompare(b.scheduledAt)), [items]);
+
+  useEffect(() => {
+    if (!loaded || loadingWorkspaces || !activeWorkspaceId) return;
+    let cancelled = false;
+    fetch(`/api/publishing/jobs?workspaceId=${encodeURIComponent(activeWorkspaceId)}`, { cache: "no-store" })
+      .then(async (response) => { const data = await response.json(); if (!response.ok) throw new Error(data.error || "Durable queue unavailable."); return data; })
+      .then((data: { jobs?: QueueItem[] }) => { if (cancelled || !Array.isArray(data.jobs)) return; setItems(data.jobs); setDurableMode(true); setMessage("Loaded schedules from the selected workspace durable queue."); })
+      .catch(() => { if (!cancelled) setDurableMode(false); });
+    return () => { cancelled = true; };
+  }, [loaded, loadingWorkspaces, activeWorkspaceId]);
 
   function toggle(platform: Platform) {
     setSelected((current) => current.includes(platform) ? current.filter((p) => p !== platform) : [...current, platform]);
@@ -79,20 +95,26 @@ export default function SchedulerPage() {
     }
     try {
       const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
-      const response = await fetch("/api/publishing/schedule", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          draft, platforms: selected, scheduledAt: new Date(scheduledAt).toISOString(),
-          timezone, idempotencyKey: crypto.randomUUID(),
-        }),
-      });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error || "Unable to validate schedule.");
-      const item: QueueItem = { id: crypto.randomUUID(), draft: draft.trim(), platforms: selected, scheduledAt: new Date(scheduledAt).toISOString(), timezone, status: "scheduled", createdAt: new Date().toISOString() };
+      const idempotencyKey = crypto.randomUUID();
+      const scheduleBody = { draft: draft.trim(), platforms: selected, scheduledAt: new Date(scheduledAt).toISOString(), timezone, idempotencyKey };
+      let item: QueueItem;
+      if (approvalRecordId && activeWorkspaceId) {
+        const response = await fetch("/api/publishing/jobs", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...scheduleBody, workspaceId: activeWorkspaceId, approvalRecordId }) });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || "Unable to save durable schedule.");
+        item = { id: result.jobId, draft: draft.trim(), platforms: selected, scheduledAt: scheduleBody.scheduledAt, timezone, status: "scheduled", createdAt: new Date().toISOString() };
+        setDurableMode(true);
+        setMessage("Saved to the workspace durable queue. " + result.notice);
+      } else {
+        const response = await fetch("/api/publishing/schedule", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(scheduleBody) });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || "Unable to validate schedule.");
+        item = { id: idempotencyKey, draft: draft.trim(), platforms: selected, scheduledAt: scheduleBody.scheduledAt, timezone, status: "scheduled", createdAt: new Date().toISOString() };
+        setMessage("Added to this browser's local planning queue. " + result.notice);
+      }
       setItems((current) => [item, ...current]);
-      setMessage("Added to this browser's local schedule. " + result.notice);
       setDraft("");
+      setApprovalRecordId("");
       setScheduledAt("");
     } catch (caught) { setError(caught instanceof Error ? caught.message : "Scheduling failed."); }
     finally { setBusy(false); }
@@ -143,9 +165,19 @@ export default function SchedulerPage() {
     }
   }
 
-  function cancel(id: string) {
+  async function cancel(id: string) {
+    if (durableMode && activeWorkspaceId) {
+      try {
+        const response = await fetch("/api/publishing/jobs", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ workspaceId: activeWorkspaceId, jobId: id }) });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || "Unable to cancel schedule.");
+        setItems((current) => current.filter((item) => item.id !== id));
+        setMessage("Durable schedule cancelled. No social post was sent.");
+      } catch (caught) { setError(caught instanceof Error ? caught.message : "Unable to cancel schedule."); }
+      return;
+    }
     setItems((current) => current.map((item) => item.id === id ? { ...item, status: "cancelled" } : item));
-    setMessage("Removed from the local schedule. No social post was sent.");
+    setMessage("Removed from the local planning queue. No social post was sent.");
   }
 
   return (
@@ -155,12 +187,12 @@ export default function SchedulerPage() {
         <nav className="studio-nav"><Link href="/">Command Center</Link><Link href="/content">Content</Link><Link href="/approval-center">Approval Center</Link><span className="studio-nav-active">Publishing Scheduler</span><Link href="/connections">Connections</Link></nav>
       </header>
       <section className="studio-hero">
-        <span className="eyebrow">PUBLISHING OPERATIONS / STAGE 16</span>
+        <span className="eyebrow">PUBLISHING OPERATIONS / STAGE 25</span>
         <h1>Plan it. Approve it. <span>Schedule it.</span></h1>
-        <p>Prepare content for a future publishing workflow. This first version validates schedules and keeps a local browser queue; it does not verify approvals, publish or run background jobs.</p>
+        <p>Prepare schedules from approved workspace drafts. When Supabase and Upstash are configured, approved drafts are verified server-side and stored in a durable queue. Local planning remains available for drafts without a workspace approval record.</p>
       </section>
       <div className="approval-stats">
-        <div><strong>{activeItems.length}</strong><span>Local scheduled items</span></div>
+        <div><strong>{activeItems.length}</strong><span>{durableMode ? "Workspace scheduled items" : "Local scheduled items"}</span></div>
         <div><strong>{items.filter((item) => item.status === "cancelled").length}</strong><span>Cancelled</span></div>
         <div><strong>{new Set(activeItems.flatMap((item) => item.platforms)).size}</strong><span>Platforms selected</span></div>
         <div><strong>0</strong><span>Published by this prototype</span></div>
@@ -175,7 +207,7 @@ export default function SchedulerPage() {
             <div className="platform-list">{platforms.map((platform) => <button key={platform} type="button" className={selected.includes(platform) ? "platform selected" : "platform"} aria-pressed={selected.includes(platform)} onClick={() => toggle(platform)}>{selected.includes(platform) ? "✓ " : "+ "}{platform}</button>)}</div>
             <label htmlFor="scheduled-at">Schedule date and time (your local timezone)</label>
             <input id="scheduled-at" type="datetime-local" value={scheduledAt} onChange={(e) => setScheduledAt(e.target.value)} required />
-            <button className="run-button" type="submit" disabled={busy || draft.trim().length < 20 || selected.length === 0 || !scheduledAt}>{busy ? "Validating..." : "Validate & add to local queue →"}</button>
+            <button className="run-button" type="submit" disabled={busy || draft.trim().length < 20 || selected.length === 0 || !scheduledAt}>{busy ? "Saving schedule..." : approvalRecordId ? "Verify approval & save durable schedule →" : "Validate & add to local queue →"}</button>
             <p className="form-footnote">Sending a draft from Approval Center is available only after an internal approval decision. Direct entry here is for local planning and is not proof of approval.</p>
           </form>
           {error && <p className="error-panel">{error}</p>}
@@ -187,8 +219,8 @@ export default function SchedulerPage() {
             <button type="button" className="changes-button" onClick={exportQueue} disabled={items.length === 0}>Export backup ↓</button>
             <label className="changes-button" style={{display:"inline-flex",alignItems:"center",cursor:"pointer"}}>Import backup ↑<input type="file" accept="application/json,.json" onChange={importQueue} hidden /></label>
           </div>
-          {activeItems.length === 0 ? <div className="studio-empty"><strong>No scheduled posts yet</strong><p>Send an approved draft here to begin planning your publishing calendar.</p><Link className="approval-link" href="/approval-center">Open Approval Center →</Link></div> : <div className="approval-list">{activeItems.map((item) => <article className="approval-item" key={item.id}><span className="approval-item-top"><strong>{item.platforms.join(" · ")}</strong><span className="approval-status status-pending">Local queue</span></span><small>{new Date(item.scheduledAt).toLocaleString()} ({item.timezone})</small><p className="task-meta">{item.draft.slice(0,240)}{item.draft.length > 240 ? "…" : ""}</p><button type="button" className="changes-button" onClick={() => cancel(item.id)}>Cancel local schedule</button></article>)}</div>}
-          <p className="draft-status">Queue data is stored in localStorage on this browser only. Export a JSON backup before clearing browser data or moving devices. Imports validate entries and skip duplicate IDs. This is not a durable server-side job queue.</p>
+          {activeItems.length === 0 ? <div className="studio-empty"><strong>No scheduled posts yet</strong><p>Send an approved draft here to begin planning your publishing calendar.</p><Link className="approval-link" href="/approval-center">Open Approval Center →</Link></div> : <div className="approval-list">{activeItems.map((item) => <article className="approval-item" key={item.id}><span className="approval-item-top"><strong>{item.platforms.join(" · ")}</strong><span className="approval-status status-pending">Local queue</span></span><small>{new Date(item.scheduledAt).toLocaleString()} ({item.timezone})</small><p className="task-meta">{item.draft.slice(0,240)}{item.draft.length > 240 ? "…" : ""}</p><button type="button" className="changes-button" onClick={() => void cancel(item.id)}>Cancel local schedule</button></article>)}</div>}
+          <p className="draft-status">{durableMode ? "Schedules are loaded from the selected workspace Upstash queue. Cancellation updates the server queue. No background worker or social publishing is active yet." : "Local planning data is stored in this browser only. Export a JSON backup before clearing browser data or moving devices. To create a durable schedule, open an approved workspace draft from Approval Center and configure Supabase plus Upstash."}</p>
         </section>
       </div>
     </main>
