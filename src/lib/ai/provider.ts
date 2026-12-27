@@ -1,4 +1,4 @@
-import { google } from "@ai-sdk/google";
+import { createGoogle } from "@ai-sdk/google";
 
 /**
  * Central model factory.
@@ -14,7 +14,6 @@ export function getPrimaryModel() {
     );
   }
 
-  return google(process.env.GEMINI_MODEL || "gemini-3.8-flash", {
-    apiKey,
-  });
+  const google = createGoogle({ apiKey });
+  return google(process.env.GEMINI_MODEL || "gemini-3.8-flash");
 }
