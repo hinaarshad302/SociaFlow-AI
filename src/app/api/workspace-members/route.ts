@@ -33,7 +33,7 @@ export async function GET(request: Request) {
   const workspaceId = new URL(request.url).searchParams.get("workspaceId") || "";
   if (!z.string().uuid().safeParse(workspaceId).success) return reply("A valid workspaceId is required.", 400);
   const access = await authorize(workspaceId);
-  if ("error" in access) return reply(access.error, access.status);
+  if ("error" in access && access.error) return reply(access.error, access.status);
 
   try {
     const admin = createAdminClient();
@@ -65,7 +65,7 @@ export async function PATCH(request: Request) {
   if (!parsed.success) return reply("Provide a valid workspace, member and role.", 400);
 
   const access = await authorize(parsed.data.workspaceId);
-  if ("error" in access) return reply(access.error, access.status);
+  if ("error" in access && access.error) return reply(access.error, access.status);
   if (parsed.data.memberUserId === access.user.id) return reply("You cannot change your own workspace role.", 403);
   if (access.role === "admin" && parsed.data.role === "admin") return reply("Admins cannot promote members to admin.", 403);
 
@@ -98,7 +98,7 @@ export async function DELETE(request: Request) {
   if (!parsed.success) return reply("Provide a valid workspace and member.", 400);
 
   const access = await authorize(parsed.data.workspaceId);
-  if ("error" in access) return reply(access.error, access.status);
+  if ("error" in access && access.error) return reply(access.error, access.status);
   if (parsed.data.memberUserId === access.user.id) return reply("You cannot remove yourself using this action.", 403);
 
   try {
