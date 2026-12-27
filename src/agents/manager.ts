@@ -1,30 +1,59 @@
 import { AGENT_REGISTRY, AGENT_IDS } from "./registry";
 import { planAgents } from "./planner";
+import { buildWorkflowGraph } from "./task-graph";
 import { runSpecialist } from "./run-specialist";
 import type { AgentId, ManagerRequest } from "./types";
 
-type StageResult = {
+type TaskExecution = {
+  taskId: string;
   agentId: AgentId;
+  phase: "planning" | "production" | "review";
+  dependsOn: string[];
   status: "completed" | "failed";
   output: string;
   error?: string;
+  executionWave: number;
 };
 
-async function executeAgent(
-  agentId: AgentId,
-  prompt: string
-): Promise<StageResult> {
+async function executeTask(
+  task: ReturnType<typeof buildWorkflowGraph>[number],
+  context: string,
+  dependencyContext: string,
+  executionWave: number
+): Promise<TaskExecution> {
   try {
-    const output = await runSpecialist(agentId, prompt);
-    return { agentId, status: "completed", output };
+    const output = await runSpecialist(
+      task.agentId,
+      [
+        `Task: ${task.reason}`,
+        `Phase: ${task.phase}`,
+        `Request context:\n${context}`,
+        `Dependency results:\n${dependencyContext || "No upstream tasks were required."}`,
+        "Use upstream results where relevant. If a dependency failed, continue cautiously and disclose assumptions.",
+        "Create drafts and recommendations only. Never claim to publish, send, schedule, spend money, or access accounts.",
+      ].join("\n\n")
+    );
+    return {
+      taskId: task.taskId,
+      agentId: task.agentId,
+      phase: task.phase,
+      dependsOn: task.dependsOn,
+      status: "completed",
+      output,
+      executionWave,
+    };
   } catch (error) {
     const message =
-      error instanceof Error ? error.message : "Unknown agent execution error";
+      error instanceof Error ? error.message : "Unknown task execution error";
     return {
-      agentId,
+      taskId: task.taskId,
+      agentId: task.agentId,
+      phase: task.phase,
+      dependsOn: task.dependsOn,
       status: "failed",
       output: "",
       error: message.slice(0, 500),
+      executionWave,
     };
   }
 }
@@ -41,76 +70,46 @@ export async function runManagerWorkflow(request: ManagerRequest) {
   ].join("\n");
 
   const { agents: plan, planningMode } = await planAgents(request);
-  const planningIds: AgentId[] = [
-    "strategy",
-    "research",
-    "competitor-analysis",
-    "audience-insights",
-    "brand-voice",
-  ];
-  const finalReviewIds: AgentId[] = ["quality", "compliance"];
-  const planningAgents = plan.filter((item) => planningIds.includes(item.agentId));
-  const finalReviewAgents = plan.filter((item) => finalReviewIds.includes(item.agentId));
-  const productionAgents = plan.filter(
-    (item) => !planningIds.includes(item.agentId) && !finalReviewIds.includes(item.agentId)
-  );
+  const graph = buildWorkflowGraph(plan);
+  const pending = new Map(graph.map((task) => [task.taskId, task]));
+  const results = new Map<string, TaskExecution>();
+  let executionWave = 0;
 
-  const stages: StageResult[] = [];
+  // Run every currently-unblocked task in parallel. A failed dependency is terminal,
+  // so downstream agents can still proceed with an explicit failure notice.
+  while (pending.size > 0) {
+    const ready = [...pending.values()].filter((task) =>
+      task.dependsOn.every((dependencyId) => results.has(dependencyId))
+    );
 
-  // Phase 1: planning agents run in parallel; one failure does not cancel the others.
-  const planningResults = await Promise.all(
-    planningAgents.map(({ agentId, reason }) =>
-      executeAgent(
-        agentId,
-        `Task: ${reason}\n\nRequest context:\n${context}\n\nIf live data or external access is unavailable, say so clearly. Do not invent facts.`
-      )
-    )
-  );
-  stages.push(...planningResults);
+    if (ready.length === 0) {
+      throw new Error("Workflow task graph is blocked. Check for a missing or circular dependency.");
+    }
 
-  const successfulPlanning = planningResults
-    .filter((item) => item.status === "completed")
-    .map((item) => `${AGENT_REGISTRY[item.agentId].name}:\n${item.output}`)
-    .join("\n\n");
-  const planningContext = successfulPlanning || "No planning agent returned a successful result. Use the original request and clearly label assumptions.";
+    executionWave += 1;
+    const waveResults = await Promise.all(
+      ready.map((task) => {
+        const dependencyContext = task.dependsOn
+          .map((dependencyId) => {
+            const dependency = results.get(dependencyId)!;
+            const name = AGENT_REGISTRY[dependency.agentId].name;
+            return dependency.status === "completed"
+              ? `${name} (completed):\n${dependency.output}`
+              : `${name} (failed): ${dependency.error ?? "No result returned."}`;
+          })
+          .join("\n\n");
+        return executeTask(task, context, dependencyContext, executionWave);
+      })
+    );
 
-  // Phase 2: production agents can use any successful planning work.
-  const productionResults = await Promise.all(
-    productionAgents.map(({ agentId, reason }) =>
-      executeAgent(
-        agentId,
-        `Task: ${reason}\n\nRequest context:\n${context}\n\nPlanning context:\n${planningContext}\n\nImportant: produce drafts or recommendations only. Do not claim to publish, send, schedule, spend money, or access connected accounts.`
-      )
-    )
-  );
-  stages.push(...productionResults);
-
-  // Phase 3: reviewers inspect successful drafts and receive failure context too.
-  const successfulDrafts = stages
-    .filter((item) => item.status === "completed")
-    .map((item) => `${AGENT_REGISTRY[item.agentId].name}:\n${item.output}`)
-    .join("\n\n");
-  const failedWork = stages
-    .filter((item) => item.status === "failed")
-    .map((item) => `${AGENT_REGISTRY[item.agentId].name}: FAILED — ${item.error}`)
-    .join("\n");
-  const reviewInput = [
-    successfulDrafts ? `Successful work:\n${successfulDrafts}` : "No successful draft output is available.",
-    failedWork ? `Agent failures to consider:\n${failedWork}` : "No specialist failures were reported.",
-  ].join("\n\n");
-
-  const reviewResults = await Promise.all(
-    finalReviewAgents.map(({ agentId, reason }) =>
-      executeAgent(
-        agentId,
-        `Task: ${reason}\n\nReview the following AI-generated work. Identify factual assumptions, missing information, privacy or consent risks, copyright concerns, misleading claims, and required human checks. Do not silently invent missing facts.\n\n${reviewInput}`
-      )
-    )
-  );
-  stages.push(...reviewResults);
+    for (const result of waveResults) {
+      results.set(result.taskId, result);
+      pending.delete(result.taskId);
+    }
+  }
 
   const orderedStages = AGENT_IDS.flatMap((agentId) => {
-    const stage = stages.find((item) => item.agentId === agentId);
+    const stage = [...results.values()].find((item) => item.agentId === agentId);
     return stage ? [stage] : [];
   });
   const completedCount = orderedStages.filter((item) => item.status === "completed").length;
@@ -132,9 +131,16 @@ export async function runManagerWorkflow(request: ManagerRequest) {
       total: orderedStages.length,
       completed: completedCount,
       failed: failedCount,
+      executionWaves: executionWave,
     },
     stages: orderedStages,
+    taskGraph: graph.map((task) => ({
+      taskId: task.taskId,
+      agentId: task.agentId,
+      phase: task.phase,
+      dependsOn: task.dependsOn,
+    })),
     notice:
-      "AI-generated drafts only. Failed agents are shown separately and are not treated as successful. Live research, social account integrations, real analytics, scheduling, and publishing are not connected. Human review is required before external use.",
+      "AI-generated drafts only. Tasks run only after their dependencies reach a terminal state. Failed dependency results are disclosed to downstream agents. Live research, social account integrations, real analytics, scheduling, and publishing are not connected. Human review is required before external use.",
   };
 }
