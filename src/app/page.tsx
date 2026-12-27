@@ -4,12 +4,13 @@ import { useState } from "react";
 import { getAgentDirectory } from "@/agents/registry";
 
 type WorkflowResult = {
-  status: string;
+  status: "completed" | "partial" | "failed";
   approvalRequired: boolean;
   publishingEnabled: boolean;
   planningMode: "gemini" | "rules";
   selectedAgents: Array<{ agentId: string; reason: string }>;
-  stages: Array<{ agentId: string; status: string; output: string }>;
+  summary: { total: number; completed: number; failed: number };
+  stages: Array<{ agentId: string; status: "completed" | "failed"; output: string; error?: string }>;
   notice: string;
 };
 
@@ -182,8 +183,8 @@ export default function HomePage() {
           <div className="result-grid">
             {result.stages.map((stage) => (
               <article className="result-card" key={stage.agentId}>
-                <div className="result-card-top"><strong>{stage.agentId.replaceAll("-", " ")}</strong><span>✓ Completed</span></div>
-                <pre>{stage.output}</pre>
+                <div className="result-card-top"><strong>{stage.agentId.replaceAll("-", " ")}</strong><span className={stage.status === "completed" ? "stage-success" : "stage-failed"}>{stage.status === "completed" ? "✓ Completed" : "✕ Failed"}</span></div>
+                {stage.status === "completed" ? <pre>{stage.output}</pre> : <p className="stage-error">{stage.error || "This agent did not return a result."}</p>}
               </article>
             ))}
           </div>
