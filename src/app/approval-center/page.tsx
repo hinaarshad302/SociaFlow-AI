@@ -101,6 +101,12 @@ export default function ApprovalCenterPage() {
     window.location.href = "/compliance?from=approval";
   }
 
+  function sendToScheduler() {
+    if (!selected || selected.status !== "approved") return;
+    sessionStorage.setItem("sociaflow:scheduler-draft", JSON.stringify({ draft: selected.draft, platforms: selected.platforms }));
+    window.location.href = "/scheduler";
+  }
+
   function removeItem(id: string) {
     setItems((current) => current.filter((item) => item.id !== id));
     if (selectedId === id) setSelectedId("");
@@ -136,7 +142,7 @@ export default function ApprovalCenterPage() {
           {selected ? <>
             <div className="approval-draft-meta"><span>{selected.source}</span><span>{selected.draft.length.toLocaleString()} characters</span></div>
             <pre className="approval-draft">{selected.draft}</pre>
-            <div className="approval-actions"><button className="run-button" type="button" disabled={loading} onClick={runReview}>{loading ? "Running quality review..." : "Run AI quality review →"}</button><button className="secondary-button" type="button" onClick={sendToCompliance}>Check in Compliance</button></div>
+            <div className="approval-actions"><button className="run-button" type="button" disabled={loading} onClick={runReview}>{loading ? "Running quality review..." : "Run AI quality review →"}</button><button className="secondary-button" type="button" onClick={sendToCompliance}>Check in Compliance</button>{selected.status === "approved" && <button className="secondary-button" type="button" onClick={sendToScheduler}>Send to Scheduler →</button>}</div>
             {selected.checks && <div className="approval-checks"><h3>Automated checks</h3>{selected.checks.map((check) => <div className="approval-check" key={check.id}><span className={check.status === "pass" ? "check-pass" : "check-warning"}>{check.status === "pass" ? "✓" : "!"}</span><div><strong>{check.label}</strong><p>{check.detail}</p></div></div>)}</div>}
             {selected.review && <div className="approval-review"><h3>AI quality assessment</h3><pre>{selected.review}</pre></div>}
             <label className="approval-notes-label" htmlFor="review-notes">Reviewer notes (optional)</label>
