@@ -226,3 +226,16 @@ No license has been added yet. All rights and reuse permissions remain reserved 
 - Added `docs/UPSTASH_QUEUE_SETUP.md` with free-tier setup guidance and security requirements.
 - The adapter is not yet connected to public Scheduler endpoints. Authentication, server-verified approvals, workspace ownership, atomic worker claiming/retries and official platform OAuth must be completed before enabling it.
 - The browser Scheduler remains localStorage-based until those protections are in place. No social post is published by this stage.
+
+
+### Stage 19 — Authentication security foundation
+- Added a no-store session status endpoint at `GET /api/auth/session`; it exposes only whether Supabase auth is configured, whether the current session is authenticated, and minimal user id/email metadata.
+- Verified server-side identity resolution fails closed when Supabase is unavailable, cookies are invalid or the auth provider errors.
+- No session tokens or raw claims are returned to the browser.
+
+### Stage 20 — Workspace management API foundation
+- Added `GET /api/workspaces` to list only the authenticated user's workspace memberships and safe workspace metadata through Supabase Row Level Security.
+- Added `POST /api/workspaces` to create a workspace for the verified session user; the request accepts only a workspace name (1–100 characters), never a client-supplied owner/user ID.
+- The database trigger assigns the creator the owner role. Membership invitations and role changes are intentionally not exposed yet.
+- Both endpoints fail closed when Supabase is not configured or the user is not authenticated, and responses are marked no-store.
+- Requires the existing Supabase migration to be applied to a live project. No live database integration test has been run because no Supabase project is connected.
