@@ -79,7 +79,7 @@ export default function ContentStudioPage() {
     }
   }
 
-  function reviewInCompliance() {
+  function optimizeInSeo() {\n    sessionStorage.setItem("sociaflow:seo-source", draft);\n    window.location.href = "/seo-optimizer";\n  }\n\n  function reviewInCompliance() {
     sessionStorage.setItem("sociaflow:compliance-draft", draft);
     sessionStorage.setItem("sociaflow:compliance-platforms", JSON.stringify(selectedPlatforms));
     window.location.href = "/compliance?from=content";
@@ -99,7 +99,7 @@ export default function ContentStudioPage() {
     <main className="studio-shell">
       <header className="topbar">
         <Link className="brand" href="/"><span className="brand-mark">S</span><span>SociaFlow <b>AI</b></span></Link>
-        <nav className="studio-nav"><Link href="/">Command Center</Link><span className="studio-nav-active">Content Studio</span><Link href="/research">Research</Link><Link href="/image-studio">Image Studio</Link><Link href="/video-studio">Video Studio</Link><Link href="/voice-studio">Voice Studio</Link><Link href="/compliance">Compliance</Link></nav>
+        <nav className="studio-nav"><Link href="/">Command Center</Link><span className="studio-nav-active">Content Studio</span><Link href="/research">Research</Link><Link href="/seo-optimizer">SEO Optimizer</Link><Link href="/image-studio">Image Studio</Link><Link href="/video-studio">Video Studio</Link><Link href="/voice-studio">Voice Studio</Link><Link href="/compliance">Compliance</Link></nav>
       </header>
 
       <section className="studio-hero">
@@ -130,7 +130,7 @@ export default function ContentStudioPage() {
 
         <section className="studio-output">
           <div className="panel-heading"><div><span className="step-label">02 / CONTENT WORKSPACE</span><h2>Your creative draft</h2></div><span className="draft-pill">Editable draft</span></div>
-          {loading ? <div className="studio-empty"><div className="loader" /><strong>Your specialists are creating the package</strong><p>Selected agents will prepare content and review their outputs.</p></div> : draft ? <><div className="draft-toolbar"><span>{result?.stages.filter((stage) => stage.status === "completed").length ?? 0} successful agent outputs</span><div className="draft-actions"><button type="button" className="secondary-button" onClick={reviewInCompliance}>Review in Compliance →</button><button type="button" className="secondary-button" onClick={copyDraft}>{copied ? "Copied" : "Copy draft"}</button></div></div><textarea className="draft-editor" aria-label="Editable generated content draft" value={draft} onChange={(event) => setDraft(event.target.value)} rows={27} /><div className="draft-status">Your edits are held in this browser session. Persistent saving and version history are planned for a later stage.</div></> : <div className="studio-empty"><span className="empty-icon">✦</span><strong>Your content workspace is ready</strong><p>Enter a creative brief and choose your platforms. Your editable AI-generated package will appear here.</p></div>}
+          {loading ? <div className="studio-empty"><div className="loader" /><strong>Your specialists are creating the package</strong><p>Selected agents will prepare content and review their outputs.</p></div> : draft ? <><div className="draft-toolbar"><span>{result?.stages.filter((stage) => stage.status === "completed").length ?? 0} successful agent outputs</span><div className="draft-actions"><button type="button" className="secondary-button" onClick={optimizeInSeo}>Optimize for platforms →</button><button type="button" className="secondary-button" onClick={reviewInCompliance}>Review in Compliance →</button><button type="button" className="secondary-button" onClick={copyDraft}>{copied ? "Copied" : "Copy draft"}</button></div></div><textarea className="draft-editor" aria-label="Editable generated content draft" value={draft} onChange={(event) => setDraft(event.target.value)} rows={27} /><div className="draft-status">Your edits are held in this browser session. Persistent saving and version history are planned for a later stage.</div></> : <div className="studio-empty"><span className="empty-icon">✦</span><strong>Your content workspace is ready</strong><p>Enter a creative brief and choose your platforms. Your editable AI-generated package will appear here.</p></div>}
           {error && <div className="error-panel" role="alert">{error}</div>}
           {result && <div className="result-notice"><strong>Workflow: {result.status}</strong><br />{result.notice}</div>}
         </section>
