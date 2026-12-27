@@ -6,13 +6,15 @@ SociaFlow AI is an AI-powered social media management workspace. Its AI Manager 
 
 ## Current implementation status
 
-**Phase 2 — Gemini-powered agent workflow with per-agent failure handling.**
+**Phase 3 — Dependency-aware multi-agent orchestration with per-agent failure handling.**
 
 Implemented in the repository:
 - Next.js + TypeScript application foundation.
 - Gemini provider isolated behind a central model factory.
 - Initial specialist registry: Strategy, Research, Content Writer, Caption & Hashtag, and Quality Assurance.
-- AI Manager orchestration: planning, production, and quality-review phases run in sequence; agents within each phase run in parallel.
+- Explicit task dependency graph: planning tasks have no prerequisites; production tasks depend on selected planning tasks; review tasks depend on all upstream tasks.
+- Dependency-aware execution waves: currently unblocked tasks run in parallel, and downstream tasks receive successful outputs or explicit failure notices from dependencies.
+- Task graph metadata (phase, dependencies, execution wave) is returned to the dashboard.
 - Per-agent execution outcomes: successful outputs are preserved when another specialist fails; failed tasks retain an error message.
 - Workflow summary reports completed, partial, or failed execution based on actual specialist outcomes.
 - Validated server API route for running the workflow.
@@ -99,7 +101,7 @@ Only agents that are actually implemented and tested will be marked complete.
 ## Roadmap
 
 1. Complete local installation and runtime verification with a configured Gemini API key.
-2. Build persistent workflow/task state and approval records.
+2. Add persistent workflow/task state and approval records.
 3. Add research tools with source attribution.
 4. Add specialist capabilities and content calendar.
 5. Add secure OAuth integrations for supported social platforms.
