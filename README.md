@@ -6,7 +6,7 @@ SociaFlow AI is an AI-powered social media management workspace. Its AI Manager 
 
 ## Current implementation status
 
-**Phase 3 — Dependency-aware multi-agent orchestration with per-agent failure handling.**
+**Phase 4 — Dependency-aware multi-agent orchestration and first editable Content Studio.**
 
 Implemented in the repository:
 - Next.js + TypeScript application foundation.
@@ -18,15 +18,21 @@ Implemented in the repository:
 - Per-agent execution outcomes: successful outputs are preserved when another specialist fails; failed tasks retain an error message.
 - Workflow summary reports completed, partial, or failed execution based on actual specialist outcomes.
 - Validated server API route for running the workflow.
-- Responsive dark-mode starter workspace.
+- Responsive dark-mode Command Center with a Content Studio entry point.
+- Content Studio brief form for brand, audience, tone, content format, language, voiceover direction and destination platforms.
+- Content package generation through the existing specialist workflow, with editable combined agent output and copy-to-clipboard.
+- Production prompt instructions for structured image prompts, video storyboards, SEO, hashtags, captions, voiceover scripts and policy considerations.
 - .gitignore and .env.example to help protect local secrets.
 
 Not yet implemented or verified:
-- The app has not yet been installed, built, or runtime-tested in a local environment.
+- GitHub Actions CI is used for automated type checking and production-build validation; local browser QA is still pending.
 - Live web research and social-platform integrations are not connected.
 - No social account OAuth, analytics, scheduling, publishing, inbox actions, billing, or persistent task history is implemented.
 - The current research specialist produces a research brief/checklist; it does not perform live web searches.
-- The current workflow returns generated drafts only. It cannot publish or message users.
+- Content Studio currently returns editable text drafts and production prompts only. It does not generate actual image, video or audio files.
+- Draft edits currently remain in browser memory and are not persisted across reloads.
+- Content Studio reuses the existing multi-agent manager API; a dedicated structured content-generation API and persistent draft/version storage are future work.
+- The current workflow cannot publish or message users.
 
 ## Tech stack
 
