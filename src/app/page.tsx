@@ -9,8 +9,8 @@ type WorkflowResult = {
   publishingEnabled: boolean;
   planningMode: "gemini" | "rules";
   selectedAgents: Array<{ agentId: string; reason: string }>;
-  summary: { total: number; completed: number; failed: number };
-  stages: Array<{ agentId: string; status: "completed" | "failed"; output: string; error?: string }>;
+  summary: { total: number; completed: number; failed: number; executionWaves: number };
+  stages: Array<{ taskId: string; agentId: string; phase: "planning" | "production" | "review"; dependsOn: string[]; status: "completed" | "failed"; output: string; error?: string; executionWave: number }>;\n  taskGraph: Array<{ taskId: string; agentId: string; phase: "planning" | "production" | "review"; dependsOn: string[] }>;
   notice: string;
 };
 
@@ -174,7 +174,7 @@ export default function HomePage() {
             <div><span className="step-label">WORKFLOW / COMPLETE</span><h2>Your AI team’s output</h2></div>
             <span className={result.status === "completed" ? "complete-pill" : "workflow-status"}>{result.status === "completed" ? "✓ All agents completed" : result.status === "partial" ? "⚠ Partially completed" : "✕ Workflow failed"}</span>
           </div>
-          <div className="result-notice"><strong>Execution summary:</strong> {result.summary.completed} completed · {result.summary.failed} failed · {result.summary.total} selected for execution<br />{result.notice}</div>
+          <div className="result-notice"><strong>Execution summary:</strong> {result.summary.completed} completed · {result.summary.failed} failed · {result.summary.total} tasks · {result.summary.executionWaves} execution waves<br />{result.notice}</div>
           <div className="result-notice">
             <strong>Planning mode:</strong> {result.planningMode === "gemini" ? "Gemini AI selected the specialist team" : "Rule-based fallback selected the specialist team"}
             <br />
@@ -184,7 +184,7 @@ export default function HomePage() {
             {result.stages.map((stage) => (
               <article className="result-card" key={stage.agentId}>
                 <div className="result-card-top"><strong>{stage.agentId.replaceAll("-", " ")}</strong><span className={stage.status === "completed" ? "stage-success" : "stage-failed"}>{stage.status === "completed" ? "✓ Completed" : "✕ Failed"}</span></div>
-                {stage.status === "completed" ? <pre>{stage.output}</pre> : <p className="stage-error">{stage.error || "This agent did not return a result."}</p>}
+                <p className="task-meta">Phase: {stage.phase} · Wave: {stage.executionWave} · Dependencies: {stage.dependsOn.length}</p>\n                {stage.status === "completed" ? <pre>{stage.output}</pre> : <p className="stage-error">{stage.error || "This agent did not return a result."}</p>}
               </article>
             ))}
           </div>
