@@ -136,12 +136,12 @@ export async function GET(request: Request) {
     }
 
     await admin.from("social_connections").update({ status: "connected" }).eq("id", connection.id);
-    await admin.from("social_connection_events").insert({
-      workspace_id: transaction.workspace_id,
-      connection_id: connection.id,
-      actor_user_id: user.id,
-      event_type: "connected",
-      details: { provider: "youtube", scopes: (tokens.scope || "").split(" ").filter(Boolean) },
+    await admin.rpc("log_social_connection_event", {
+      p_workspace_id: transaction.workspace_id,
+      p_connection_id: connection.id,
+      p_actor_user_id: user.id,
+      p_event_type: "connected",
+      p_details: { provider: "youtube", scopes: (tokens.scope || "").split(" ").filter(Boolean) },
     });
 
     return connectionsRedirect("connected");
