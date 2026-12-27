@@ -86,7 +86,7 @@ export default function SchedulerPage() {
     setItems([]);
     fetch("/api/publishing/jobs?workspaceId=" + encodeURIComponent(activeWorkspaceId), { cache: "no-store" })
       .then(async (response) => { const data = await response.json(); if (!response.ok) throw new Error(data.error || "Durable queue unavailable."); return data; })
-      .then((data: { jobs?: QueueItem[] }) => { if (cancelled || !Array.isArray(data.jobs)) return; setItems(data.jobs); setDurableMode(true); setMessage("Loaded schedules from the selected workspace durable queue."); })
+      .then((data: { jobs?: QueueItem[] }) => { if (cancelled || !Array.isArray(data.jobs)) return; setItems(data.jobs.filter((job) => job.status === "scheduled")); setDurableMode(true); setMessage("Loaded schedules from the selected workspace durable queue."); })
       .catch(() => {
         if (cancelled) return;
         setDurableMode(false);
