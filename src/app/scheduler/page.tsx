@@ -27,6 +27,7 @@ export default function SchedulerPage() {
   const [draft, setDraft] = useState("");
   const [approvalRecordId, setApprovalRecordId] = useState("");
   const [durableMode, setDurableMode] = useState(false);
+  const [loadingDurableQueue, setLoadingDurableQueue] = useState(false);
   const [selected, setSelected] = useState<Platform[]>(["Instagram"]);
   const [scheduledAt, setScheduledAt] = useState("");
   const [items, setItems] = useState<QueueItem[]>([]);
@@ -64,22 +65,35 @@ export default function SchedulerPage() {
   }, []);
 
   useEffect(() => {
-    if (!loaded || durableMode) return;
+    if (!loaded || durableMode || loadingDurableQueue) return;
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(items)); }
     catch { setError("Browser storage is full or unavailable. Export important content before leaving."); }
-  }, [items, loaded, durableMode]);
+  }, [items, loaded, durableMode, loadingDurableQueue]);
 
   const activeItems = useMemo(() => items.filter((item) => item.status === "scheduled").sort((a,b) => a.scheduledAt.localeCompare(b.scheduledAt)), [items]);
 
   useEffect(() => {
-    if (!loaded || loadingWorkspaces || !activeWorkspaceId) return;
+    if (!loaded || loadingWorkspaces) return;
     let cancelled = false;
     setDurableMode(false);
+    if (!activeWorkspaceId) {
+      setLoadingDurableQueue(false);
+      try { const raw = localStorage.getItem(STORAGE_KEY); const parsed: unknown = raw ? JSON.parse(raw) : []; setItems(Array.isArray(parsed) ? parsed.filter(isQueueItem) : []); }
+      catch { setItems([]); }
+      return () => { cancelled = true; };
+    }
+    setLoadingDurableQueue(true);
     setItems([]);
-    fetch(`/api/publishing/jobs?workspaceId=${encodeURIComponent(activeWorkspaceId)}`, { cache: "no-store" })
+    fetch("/api/publishing/jobs?workspaceId=" + encodeURIComponent(activeWorkspaceId), { cache: "no-store" })
       .then(async (response) => { const data = await response.json(); if (!response.ok) throw new Error(data.error || "Durable queue unavailable."); return data; })
       .then((data: { jobs?: QueueItem[] }) => { if (cancelled || !Array.isArray(data.jobs)) return; setItems(data.jobs); setDurableMode(true); setMessage("Loaded schedules from the selected workspace durable queue."); })
-      .catch(() => { if (!cancelled) setDurableMode(false); });
+      .catch(() => {
+        if (cancelled) return;
+        setDurableMode(false);
+        try { const raw = localStorage.getItem(STORAGE_KEY); const parsed: unknown = raw ? JSON.parse(raw) : []; setItems(Array.isArray(parsed) ? parsed.filter(isQueueItem) : []); }
+        catch { setItems([]); }
+      })
+      .finally(() => { if (!cancelled) setLoadingDurableQueue(false); });
     return () => { cancelled = true; };
   }, [loaded, loadingWorkspaces, activeWorkspaceId]);
 
