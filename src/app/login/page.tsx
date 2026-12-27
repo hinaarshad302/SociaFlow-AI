@@ -22,7 +22,7 @@ export default function LoginPage() {
       const { error: authError } = await supabase.auth.signInWithOtp({
         email: email.trim(),
         options: {
-          emailRedirectTo: `${window.location.origin}/auth/callback?next=/connections`,
+          emailRedirectTo: `${window.location.origin}/auth/callback?next=/workspaces`,
         },
       });
       if (authError) throw authError;
