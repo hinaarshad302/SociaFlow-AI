@@ -16,7 +16,8 @@
     "react-dom": "^19.2.0",
     "zod": "^4.1.0",
     "@supabase/ssr": "^0.10.0",
-    "@supabase/supabase-js": "^2.110.5"
+    "@supabase/supabase-js": "^2.110.5",
+    "@upstash/redis": "^1.36.0"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
