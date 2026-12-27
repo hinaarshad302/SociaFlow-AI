@@ -61,6 +61,7 @@ export default function ImageStudioPage() {
           <Link href="/content">Content Studio</Link>
           <Link href="/research">Research</Link>
           <span className="studio-nav-active">Image Studio</span>
+          <Link href="/video-studio">Video Studio</Link>
           <Link href="/compliance">Compliance</Link>
         </nav>
       </header>
