@@ -1,0 +1,6 @@
+
+/* SEO & Platform Optimization */
+.seo-layout { align-items: stretch; }
+.seo-output { min-width: 0; }
+.seo-report { color: #c4cde0; font-size: 12px; line-height: 1.85; white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (max-width: 900px) { .seo-layout { grid-template-columns: 1fr; } }
