@@ -76,7 +76,7 @@ export async function cancelScheduledJob(jobId: string, workspaceId: string): Pr
 export async function listScheduledJobs(workspaceId: string, limit = 100): Promise<DurableScheduledJob[]> {
   const safeLimit = Math.max(1, Math.min(500, Math.floor(limit)));
   const redis = getRedis();
-  const ids = await redis.zrange<string[]>(HISTORY_KEY, 0, safeLimit - 1, { rev: true });
+  const ids = (await redis.zrange(HISTORY_KEY, 0, safeLimit - 1, { rev: true })) as string[];
   const jobs = await Promise.all(ids.map((id) => redis.get<DurableScheduledJob>(JOB_PREFIX + id)));
   return jobs.filter((job): job is DurableScheduledJob => Boolean(job && job.workspaceId === workspaceId));
 }
@@ -126,11 +126,11 @@ return claimed
 export async function claimDueScheduledJobs(limit = 10): Promise<DurableScheduledJob[]> {
   const safeLimit = Math.max(1, Math.min(50, Math.floor(limit)));
   const redis = getRedis();
-  const ids = await redis.eval<string[]>(
+  const ids = (await redis.eval(
     CLAIM_DUE_SCRIPT,
     [QUEUE_KEY, PROCESSING_KEY],
     [String(Date.now()), String(safeLimit), JOB_PREFIX, new Date().toISOString(), String(5 * 60 * 1000)],
-  );
+  )) as string[];
   const jobs = await Promise.all((ids || []).map((id) => redis.get<DurableScheduledJob>(JOB_PREFIX + id)));
   return jobs.filter((job): job is DurableScheduledJob => Boolean(job && job.status === "processing"));
 }
@@ -171,6 +171,6 @@ return 1
 `;
 
 export async function retryFailedScheduledJob(jobId: string, workspaceId: string): Promise<boolean> {
-  const result = await getRedis().eval<number>(RETRY_JOB_SCRIPT, [JOB_PREFIX + jobId, QUEUE_KEY, PROCESSING_KEY], [workspaceId, String(Date.now()), jobId]);
-  return result === 1;
+  const result = await getRedis().eval(RETRY_JOB_SCRIPT, [JOB_PREFIX + jobId, QUEUE_KEY, PROCESSING_KEY], [workspaceId, String(Date.now()), jobId]);
+  return Number(result) === 1;
 }
