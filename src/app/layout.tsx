@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { WorkspaceProvider } from "@/components/workspace-context";
+import ActiveWorkspaceBar from "@/components/active-workspace-bar";
 
 export const metadata: Metadata = {
   title: "SociaFlow AI — One Platform. Every Social.",
@@ -12,7 +14,12 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        <WorkspaceProvider>
+          <ActiveWorkspaceBar />
+          {children}
+        </WorkspaceProvider>
+      </body>
     </html>
   );
 }
