@@ -28,6 +28,7 @@ export default function ApprovalCenterPage() {
   const [loading, setLoading] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [serverMode, setServerMode] = useState(false);
+  const [persistedIds, setPersistedIds] = useState<Set<string>>(new Set());
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -55,11 +56,13 @@ export default function ApprovalCenterPage() {
         const records = await listWorkspaceRecords<ApprovalPayload>(activeWorkspaceId, { type: "approval", limit: 200 });
         if (cancelled) return;
         setItems(records.map(fromRecord));
+        setPersistedIds(new Set(records.map((record) => record.id)));
         setServerMode(true);
         if (local.length) setNotice("Workspace database is active. Your older browser-local drafts were kept separately; use Import local drafts to migrate them.");
       } catch (caught) {
         if (cancelled) return;
         setItems(local);
+        setPersistedIds(new Set());
         setServerMode(false);
         setError(caught instanceof Error ? caught.message : "Workspace storage is not available. Showing browser-local drafts.");
       } finally {
@@ -108,7 +111,7 @@ export default function ApprovalCenterPage() {
   async function persistItem(item: ApprovalItem) {
     if (!activeWorkspaceId) throw new Error("Select a workspace before saving.");
     const payload: ApprovalPayload = { title: item.title, draft: item.draft, platforms: item.platforms, source: item.source, createdAt: item.createdAt, reviewedAt: item.reviewedAt, reviewerNotes: item.reviewerNotes, review: item.review, checks: item.checks };
-    if (serverMode && item.id.length === 36) {
+    if (serverMode && persistedIds.has(item.id)) {
       return updateWorkspaceRecord<ApprovalPayload>({ workspaceId: activeWorkspaceId, recordId: item.id, title: item.title, status: item.status, payload });
     }
     const record = await createWorkspaceRecord<ApprovalPayload>({ workspaceId: activeWorkspaceId, recordType: "approval", title: item.title, status: item.status, payload });
@@ -121,6 +124,7 @@ export default function ApprovalCenterPage() {
     try {
       const saved = await persistItem(selected);
       setItems((current) => current.map((item) => item.id === selected.id ? fromRecord(saved) : item));
+      setPersistedIds((current) => new Set(current).add(saved.id));
       setServerMode(true);
       setNotice("Draft saved to the selected workspace database.");
     } catch (caught) { setError(caught instanceof Error ? caught.message : "Could not save this draft."); }
@@ -140,6 +144,7 @@ export default function ApprovalCenterPage() {
         migrated.push(fromRecord(record));
       }
       setItems((current) => [...migrated, ...current]);
+      setPersistedIds((current) => new Set([...current, ...migrated.map((item) => item.id)]));
       localStorage.removeItem(STORAGE_KEY);
       setNotice("Imported " + migrated.length + " local draft(s) into this workspace. The browser-local copy was cleared after successful import.");
     } catch (caught) {
@@ -157,7 +162,7 @@ export default function ApprovalCenterPage() {
       const result = data as ReviewResponse;
       const updated = { ...selected, review: result.review, checks: result.checks, status: "pending" as const };
       setItems((current) => current.map((item) => item.id === selected.id ? updated : item));
-      if (serverMode && selected.id.length === 36) {
+      if (serverMode && persistedIds.has(selected.id)) {
         const payload: ApprovalPayload = { title: updated.title, draft: updated.draft, platforms: updated.platforms, source: updated.source, createdAt: updated.createdAt, reviewedAt: updated.reviewedAt, reviewerNotes: updated.reviewerNotes, review: updated.review, checks: updated.checks };
         await updateWorkspaceRecord({ workspaceId: activeWorkspaceId, recordId: selected.id, status: "pending", payload });
       }
@@ -171,9 +176,14 @@ export default function ApprovalCenterPage() {
     setSaving(true); setError(""); setNotice("");
     const updated = { ...selected, status, reviewedAt: new Date().toISOString(), reviewerNotes: notes.trim() };
     try {
-      if (serverMode) {
+      if (serverMode && persistedIds.has(selected.id)) {
         const payload: ApprovalPayload = { title: updated.title, draft: updated.draft, platforms: updated.platforms, source: updated.source, createdAt: updated.createdAt, reviewedAt: updated.reviewedAt, reviewerNotes: updated.reviewerNotes, review: updated.review, checks: updated.checks };
         const record = await updateWorkspaceRecord<ApprovalPayload>({ workspaceId: activeWorkspaceId, recordId: selected.id, status, payload });
+        setItems((current) => current.map((item) => item.id === selected.id ? fromRecord(record) : item));
+      } else if (serverMode) {
+        const payload: ApprovalPayload = { title: updated.title, draft: updated.draft, platforms: updated.platforms, source: updated.source, createdAt: updated.createdAt, reviewedAt: updated.reviewedAt, reviewerNotes: updated.reviewerNotes, review: updated.review, checks: updated.checks };
+        const record = await createWorkspaceRecord<ApprovalPayload>({ workspaceId: activeWorkspaceId, recordType: "approval", title: updated.title, status, payload });
+        setPersistedIds((current) => new Set(current).add(record.id));
         setItems((current) => current.map((item) => item.id === selected.id ? fromRecord(record) : item));
       } else setItems((current) => current.map((item) => item.id === selected.id ? updated : item));
       setNotice(status === "approved" ? "Internal approval recorded. This does not publish or schedule the content." : "Changes requested and recorded.");
@@ -183,12 +193,13 @@ export default function ApprovalCenterPage() {
   }
 
   async function removeItem(id: string) {
-    if (serverMode) {
+    if (serverMode && persistedIds.has(id)) {
       if (!canApprove) { setError("Only workspace owners/admins can delete approval records."); return; }
       try { await deleteWorkspaceRecord({ workspaceId: activeWorkspaceId, recordId: id }); }
       catch (caught) { setError(caught instanceof Error ? caught.message : "Could not delete record."); return; }
     }
     setItems((current) => current.filter((item) => item.id !== id));
+    setPersistedIds((current) => { const next = new Set(current); next.delete(id); return next; });
     if (selectedId === id) setSelectedId("");
   }
 
