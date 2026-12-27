@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { getAgentDirectory } from "@/agents/registry";
 
 type WorkflowResult = {
   status: string;
@@ -136,16 +137,14 @@ export default function HomePage() {
           <h2>Specialist agents</h2>
           <p className="muted">The AI Manager coordinates focused specialists to complete your request.</p>
           <div className="agent-list">
-            {[
-              ["01", "Social Media Strategist", "Plans objectives and content direction"],
-              ["02", "Research Agent", "Builds research briefs and checks assumptions"],
-              ["03", "Content Writer", "Creates platform-ready content drafts"],
-              ["04", "Caption & Hashtag Agent", "Crafts captions and hashtags"],
-              ["05", "Quality Assurance", "Reviews quality, tone, and accuracy"],
-            ].map(([number, name, description]) => (
-              <div className="agent-row" key={number}>
-                <span className="agent-number">{number}</span>
-                <div><strong>{name}</strong><small>{description}</small></div>
+            {getAgentDirectory().map((agent, index) => (
+              <div className="agent-row" key={agent.id}>
+                <span className="agent-number">{String(index + 1).padStart(2, "0")}</span>
+                <div>
+                  <strong>{agent.name}</strong>
+                  <small>{agent.responsibility}</small>
+                  <em className="agent-category">{agent.category}</em>
+                </div>
                 <span className="agent-dot" />
               </div>
             ))}
