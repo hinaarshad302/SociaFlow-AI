@@ -84,6 +84,17 @@ Limitations:
 - Model availability, account verification, quota, billing and language quality depend on Google. Check the current Google AI Studio model access and pricing before generating.
 - Voice names are prebuilt voice IDs with documented vocal characteristics, not guaranteed gender identities. Only use voices and scripts you have rights to use.
 
+### Stage 13 — SEO & Platform Optimization
+- Optimization workspace at `/seo-optimizer`.
+- Validated endpoint at `POST /api/seo/optimize`.
+- Adapts supplied source content into distinct versions for Instagram, Facebook, YouTube, TikTok, LinkedIn, X, Pinterest, Threads and Snapchat.
+- Inputs include brand, target audience, primary keyword, campaign objective, output language and brand voice.
+- Output instructions cover platform-native hooks, captions, titles/descriptions, search-intent phrases, relevant hashtags, CTAs, YouTube tags, Pinterest copy, optional image alt text and a factual QA checklist.
+- Content Studio includes an **Optimize for platforms** handoff using temporary browser session storage.
+- The optimizer is content-focused: it does not query live keyword-volume databases, social search rankings, private account analytics or audience insights. It does not promise reach, ranking or virality.
+- No volatile platform character caps are hard-coded as guaranteed rules. The AI is instructed to treat length suggestions as editorial guidance and users must verify final limits in each platform's current composer or API documentation.
+- The optimizer creates drafts only; it does not publish or schedule posts. Human review remains required.
+
 ## Important product limitations
 
 Not yet implemented or verified:
