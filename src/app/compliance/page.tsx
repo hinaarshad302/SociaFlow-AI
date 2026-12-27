@@ -87,7 +87,7 @@ export default function CompliancePage() {
     <main className="app-shell">
       <header className="topbar">
         <Link className="brand" href="/"><span className="brand-mark">S</span><span>SociaFlow <b>AI</b></span></Link>
-        <nav className="studio-nav"><Link href="/">Command Center</Link><Link href="/content">Content Studio</Link><span className="studio-nav-active">Compliance</span></nav>
+        <nav className="studio-nav"><Link href="/">Command Center</Link><Link href="/content">Content Studio</Link><Link href="/research">Research</Link><span className="studio-nav-active">Compliance</span></nav>
       </header>
 
       <section className="hero">
