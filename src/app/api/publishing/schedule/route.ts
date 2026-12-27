@@ -20,7 +20,8 @@ export async function POST(request: Request) {
     acceptedForLocalQueue: true,
     validatedAt: new Date().toISOString(),
     scheduledAt: item.scheduledAt,
+    timezone: item.timezone,
     platforms: item.platforms,
-    notice: "Request validated only. This prototype does not persist a server-side job or publish to social networks. The browser workspace stores this schedule locally until a durable queue and official platform connections are configured.",
+    notice: "Request validated only. This prototype does not verify a server-side human approval record, persist a server-side job, or publish to social networks. The browser workspace stores this schedule locally until a durable queue and official platform connections are configured.",
   }, { headers: { "Cache-Control": "no-store" } });
 }
