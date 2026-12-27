@@ -239,3 +239,12 @@ No license has been added yet. All rights and reuse permissions remain reserved 
 - The database trigger assigns the creator the owner role. Membership invitations and role changes are intentionally not exposed yet.
 - Both endpoints fail closed when Supabase is not configured or the user is not authenticated, and responses are marked no-store.
 - Requires the existing Supabase migration to be applied to a live project. No live database integration test has been run because no Supabase project is connected.
+
+
+### Stage 20 — Workspace management and dashboard
+- Added authenticated workspace endpoints: `GET /api/workspaces` lists the signed-in user's memberships; `POST /api/workspaces` creates a workspace for the verified session user.
+- Added the `/workspaces` dashboard with session-aware states, workspace listing, workspace creation, owner/member role display, and sign-out.
+- Dashboard calls the server session-status endpoint and does not expose Supabase access tokens or claims.
+- Workspace creation accepts only a name; owner identity is derived server-side and the database trigger assigns the owner membership.
+- The dashboard is responsive and includes clear setup guidance when Supabase is not configured.
+- Live listing/creation still requires a configured Supabase project and the SQL migration. No live database test has been performed.
