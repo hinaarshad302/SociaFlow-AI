@@ -59,11 +59,24 @@ Limitations:
 - Generated images remain in browser memory for the current page session. They are not uploaded to persistent storage or included in the Content Studio draft automatically.
 - Human review is required for accuracy, text rendering, trademark/likeness rights and brand suitability before external use.
 
+### Stage 11 — Gemini Omni Video Studio
+- Video creation workspace at `/video-studio`.
+- Start endpoint at `POST /api/videos/generate`; job status endpoint at `GET /api/videos/status?interactionId=...`.
+- Uses the Gemini Interactions API with `gemini-omni-1.2-flash` by default, configurable through `GEMINI_VIDEO_MODEL`.
+- Supports text-to-video prompts, 6/8/10/12/15-second clips, vertical 9:16 or landscape 16:9, and 360p/720p/1080p/4K output settings.
+- Uses background interactions and polling so the browser can track a long-running generation job.
+- Requests inline MP4 delivery and returns the generated clip for browser playback and download when the provider returns inline video bytes.
+- User must explicitly tick the paid-usage consent control before the app will submit a generation request.
+- Gemini Omni video generation requires an eligible paid Gemini API project/model access; actual quota, billing, supported resolution and availability are controlled by Google. Check current account pricing and limits before generating.
+- A generation job is retained by Google according to its Interactions API retention rules; SociaFlow does not yet keep a permanent video library. The MP4 is held in the browser session after retrieval.
+- If Google returns only a protected file URI rather than inline video bytes, this version reports that limitation instead of pretending a playable asset was delivered.
+- Video generation is experimental and provider behavior may change. Human review is required before publishing.
+
 ## Important product limitations
 
 Not yet implemented or verified:
 - No OAuth connection to social accounts, private analytics, inbox actions, scheduling or publishing.
-- Video and audio generation providers are not yet connected. Image generation is implemented in Image Studio, but persistent asset storage and automatic handoff into Content Studio are not yet implemented.
+- Audio generation providers are not yet connected. Image generation is implemented in Image Studio and text-to-video is implemented in Video Studio; persistent asset storage and automatic handoff into Content Studio are not yet implemented.
 - No persistent workflow history, draft storage, approval ledger, team workspaces, subscriptions or billing.
 - Research results are generated from public web search grounding; they are not a complete market database and do not expose private competitor or account data.
 - The application has not yet completed full local browser QA. GitHub Actions provides automated type checking and production-build validation.
@@ -129,7 +142,7 @@ Never commit `.env.local`, API keys, OAuth tokens or private credentials.
 1. Verify the Stage 9 live research integration in CI and with a configured Gemini key.
 2. Add source-aware research history and exportable reports.
 3. Add deeper official platform policy retrieval and monitoring.
-4. Add video and voice generation providers, plus persistent asset storage and Content Studio handoff.
+4. Add voice generation providers, plus persistent media storage and automatic Content Studio handoff.
 5. Add secure social OAuth integrations.
 6. Add analytics from real connected account data.
 7. Add approval-controlled scheduling and publishing.
