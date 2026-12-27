@@ -156,7 +156,7 @@ export default function ApprovalCenterPage() {
     if (!selected) return;
     setLoading(true); setError(""); setNotice("");
     try {
-      const response = await fetch("/api/quality/review", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ draft: selected.draft, platforms: selected.platforms }) });
+      const response = await fetch("/api/quality/review", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ draft: selected.draft, platforms: selected.platforms, approvalRecordId: persistedIds.has(selected.id) ? selected.id : undefined }) });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "QA review failed.");
       const result = data as ReviewResponse;
