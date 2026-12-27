@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { requireWorkspaceAccess } from "@/lib/supabase/workspace-access";
-import { cancelScheduledJob, isDurableQueueConfigured, listScheduledJobs, saveScheduledJob } from "@/lib/persistence/upstash-queue";
+import { cancelScheduledJob, getScheduledJob, isDurableQueueConfigured, listScheduledJobs, retryFailedScheduledJob, saveScheduledJob } from "@/lib/persistence/upstash-queue";
 import { scheduleRequestSchema } from "@/lib/publishing/schedule-schema";
 
 export const runtime = "nodejs";
@@ -100,4 +100,34 @@ export async function DELETE(request: Request) {
   } catch {
     return fail("Unable to cancel the durable schedule.", 503);
   }
+}
+
+const retrySchema = z.object({ workspaceId: z.string().uuid(), jobId: z.string().uuid() }).strict();
+export async function PATCH(request: Request) {
+  let body: unknown;
+  try { body = await request.json(); } catch { return fail("Request body must be valid JSON.", 400); }
+  const parsed = retrySchema.safeParse(body);
+  if (!parsed.success) return fail("A valid workspace and job ID are required.", 400);
+  const { workspaceId, jobId } = parsed.data;
+  const access = await requireWorkspaceAccess(workspaceId, ["owner", "admin", "editor"]);
+  if (!access.ok) return fail(access.error, access.status);
+  if (!isDurableQueueConfigured()) return fail("Durable scheduling is not configured.", 503);
+  try {
+    const db = await createClient();
+    const job = await getScheduledJob(jobId);
+    if (!job || job.workspaceId !== workspaceId || job.status !== "failed") return fail("Only failed jobs in this workspace can be retried.", 409);
+    const { data: approval, error } = await db.from("workspace_records")
+      .select("id,workspace_id,record_type,status,payload")
+      .eq("id", job.approvalRecordId).eq("workspace_id", workspaceId)
+      .eq("record_type", "approval").eq("status", "approved").maybeSingle();
+    if (error) return fail("Unable to verify approval before retry.", 503);
+    const payload = approval?.payload as { draft?: unknown; platforms?: unknown } | null;
+    if (!approval || payload?.draft !== job.draft || !Array.isArray(payload.platforms) ||
+        JSON.stringify([...payload.platforms].sort()) !== JSON.stringify([...job.platforms].sort())) {
+      return fail("The original approval is no longer valid. Submit the content for approval again.", 409);
+    }
+    const retried = await retryFailedScheduledJob(jobId, workspaceId);
+    if (!retried) return fail("Job changed before retry could be applied. Refresh and try again.", 409);
+    return NextResponse.json({ success: true, jobId, status: "scheduled" }, { headers: { "Cache-Control": "no-store", Vary: "Cookie" } });
+  } catch { return fail("Unable to retry the failed publishing job.", 503); }
 }
